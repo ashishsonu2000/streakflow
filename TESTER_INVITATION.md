@@ -7,6 +7,33 @@ Google refused production access on 12 Oct 2026 because testers were not
 engaged, so testers must **use** the app, not just keep it installed. Never
 tell testers that installing alone is enough.
 
+## Build 26 update: Done button (WhatsApp / text / DM)
+
+For build 26 (1.0.0+26), live in Closed testing 9 Nov 2026.
+
+```
+Hi! A new StreakFlow update is out, and it came straight from a tester's
+feedback 🙌
+
+Reminders now have a Done button. When a reminder pops up, tap Done to
+tick off the habit without opening the app. For daily targets like
+8 glasses of water, the button says +1 and adds one each time.
+
+To try it:
+1. Update StreakFlow in the Play Store (version 1.0.0 (26)).
+2. Open a habit, turn on a reminder and pick a time a few minutes from
+   now.
+3. When the reminder arrives, tap Done (or +1), then open the app and
+   check it was counted.
+
+Also fixed: editing a habit no longer resets today's progress on a daily
+target.
+
+Did it work on your phone? Anything odd, or anything you'd change? Tell
+me in the Play Store feedback box on StreakFlow's page, or in the app:
+Settings → Send feedback. Even one line helps. Thank you!
+```
+
 ## Follow-up for existing testers (WhatsApp / text / DM)
 
 For build 17 (1.0.0+17). Send once it's live in Closed testing.
