@@ -34,6 +34,44 @@ me in the Play Store feedback box on StreakFlow's page, or in the app:
 Settings → Send feedback. Even one line helps. Thank you!
 ```
 
+## Build 26 update for Testers Community (paid testing service)
+
+Send through their usual contact channel. Asks for honest feedback through
+Play's private feedback box (it shows up in Play Console), never scripted
+text.
+
+```
+Hi Testers Community team,
+
+Thank you for the report on StreakFlow (com.codesapience.streakflow). We
+acted on it:
+• Build 25: "Rate StreakFlow" in Settings → About, a one-time review
+  prompt after a 7-day streak, and first-use tips on the dashboard for
+  new users
+• Store listing: a longer description with keywords, and new captioned
+  screenshots of the main features
+
+Build 26 (version 1.0.0 (26)) is now live in Closed testing. It adds a
+Done button to reminder notifications (+1 for habits with a daily target,
+such as 8 glasses of water), and fixes today's progress being reset when
+a habit is edited.
+
+Could your testers please:
+1. Update StreakFlow from the Play Store to version 1.0.0 (26).
+2. Set a reminder on a habit for a few minutes ahead, tap Done (or +1)
+   when it arrives, and check the habit was counted in the app.
+3. Leave private feedback through Google Play: open StreakFlow's Play
+   Store page on the phone, scroll to the tester feedback section
+   ("Send private feedback to the developer"), and write what they
+   found.
+
+Honest feedback in each tester's own words is what helps most: what
+worked, what didn't, and their device model if something went wrong.
+Please don't use template or copied text.
+
+If you send an updated report too, we'll keep acting on it. Thank you!
+```
+
 ## Follow-up for existing testers (WhatsApp / text / DM)
 
 For build 17 (1.0.0+17). Send once it's live in Closed testing.
