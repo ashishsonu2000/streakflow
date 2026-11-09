@@ -3,7 +3,9 @@ import 'package:streak_calculator_flutter/features/habits/domain/models/habit.da
 import 'package:streak_calculator_flutter/features/habits/domain/repositories/habit_repository.dart';
 import 'package:streak_calculator_flutter/features/habits/domain/usecases/archive_habit_usecase.dart';
 import 'package:streak_calculator_flutter/features/habits/domain/usecases/delete_habit_usecase.dart';
+import 'package:streak_calculator_flutter/features/habits/domain/models/update_habit_request.dart';
 import 'package:streak_calculator_flutter/features/habits/domain/usecases/restore_habit_usecase.dart';
+import 'package:streak_calculator_flutter/features/habits/domain/usecases/update_habit_usecase.dart';
 import 'package:streak_calculator_flutter/features/notifications/domain/services/notification_service.dart';
 import 'package:streak_calculator_flutter/features/notifications/domain/services/reminder_schedule.dart';
 import 'package:streak_calculator_flutter/features/notifications/domain/usecases/cancel_habit_reminder_usecase.dart';
@@ -20,6 +22,7 @@ class _FakeNotificationService implements NotificationService {
     required String habitId,
     required String habitTitle,
     required List<ReminderEntry> entries,
+    int targetPerDay = 1,
   }) async {
     scheduled[habitId] = [for (final e in entries) e.minuteOfDay];
   }
@@ -52,6 +55,12 @@ class _FakeRepository implements HabitRepository {
 
   @override
   Future<Habit?> getById(String id) async => habit;
+
+  @override
+  Future<void> update(Habit updated) async {
+    calls.add('update');
+    habit = updated;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -157,6 +166,50 @@ void main() {
 
       expect(repository.calls, ['restore']);
       expect(notifications.scheduled['h1'], [420, 720, 1260]);
+    });
+  });
+
+  group('UpdateHabitUseCase', () {
+    test("editing a habit keeps today's step progress", () async {
+      final today = DateTime(2026, 11, 9);
+      repository.habit = _habit().copyWith(
+        targetPerDay: 8,
+        progressDate: today,
+        progressCount: 3,
+      );
+      final h = repository.habit;
+
+      await UpdateHabitUseCase(
+        repository,
+        ScheduleHabitReminderUseCase(notifications),
+        CancelHabitReminderUseCase(notifications),
+      )(
+        UpdateHabitRequest(
+          id: h.id,
+          title: 'Drink water',
+          description: h.description,
+          category: h.category,
+          frequency: h.frequency,
+          iconCodePoint: h.iconCodePoint,
+          colorValue: h.colorValue,
+          targetPerDay: 8,
+          reminderEnabled: true,
+          reminderHour: 12,
+          reminderMinute: 30,
+          startDate: h.startDate,
+          currentStreak: h.currentStreak,
+          bestStreak: h.bestStreak,
+          totalCompleted: h.totalCompleted,
+          xp: h.xp,
+          archived: false,
+          createdAt: h.createdAt,
+          completedToday: false,
+        ),
+      );
+
+      expect(repository.habit.title, 'Drink water');
+      expect(repository.habit.progressDate, today);
+      expect(repository.habit.progressCount, 3);
     });
   });
 }

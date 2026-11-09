@@ -109,7 +109,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         ),
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -140,7 +140,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
     try {
       await _updateHabit(request);
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -195,7 +195,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         notes: notes,
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
 
@@ -242,7 +242,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         habitId,
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -275,7 +275,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         habitId,
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -308,7 +308,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         habitId,
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -341,7 +341,7 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         habitId,
       );
 
-      _refreshProviders();
+      refreshViews();
 
       state = const AsyncData(null);
     } catch (e, stack) {
@@ -364,7 +364,9 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
   // Refresh Providers
   // =========================================================
 
-  void _refreshProviders() {
+  /// Reloads the screens that show habit data (also used after a
+  /// reminder's Done button completed a habit in the background).
+  void refreshViews() {
     AppLogger.log(
       'Refreshing dependent providers...',
     );

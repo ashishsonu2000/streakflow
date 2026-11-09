@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'reminder_actions.dart';
 import 'reminder_schedule.dart';
 
 class NotificationService {
@@ -84,7 +85,12 @@ class NotificationService {
   // Initialize
   // =========================================================
 
-  Future<void> initialize() async {
+  /// [onNotificationResponse] handles taps the app's UI receives
+  /// (iOS buttons and taps while the app runs); Done / +1 taps that
+  /// arrive without the UI go to [onReminderActionInBackground].
+  Future<void> initialize({
+    DidReceiveNotificationResponseCallback? onNotificationResponse,
+  }) async {
     AppLogger.log('========================================');
     AppLogger.log('NOTIFICATION SERVICE INITIALIZE');
     AppLogger.log('========================================');
@@ -124,19 +130,42 @@ class NotificationService {
 
     // Permission is requested below (and from Settings → Notifications),
     // not by the plugin during initialize().
-    const darwinSettings = DarwinInitializationSettings(
+    final darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
+      notificationCategories: [
+        DarwinNotificationCategory(
+          ReminderActions.iosDoneCategory,
+          actions: [
+            DarwinNotificationAction.plain(
+              ReminderActions.doneActionId,
+              ReminderActions.doneLabel,
+            ),
+          ],
+        ),
+        DarwinNotificationCategory(
+          ReminderActions.iosStepCategory,
+          actions: [
+            DarwinNotificationAction.plain(
+              ReminderActions.doneActionId,
+              ReminderActions.stepLabel,
+            ),
+          ],
+        ),
+      ],
     );
 
-    const settings = InitializationSettings(
+    final settings = InitializationSettings(
       android: androidSettings,
       iOS: darwinSettings,
     );
 
     await _notifications.initialize(
       settings,
+      onDidReceiveNotificationResponse: onNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          onReminderActionInBackground,
     );
 
     AppLogger.log(
@@ -269,6 +298,7 @@ class NotificationService {
     required String habitId,
     required String habitTitle,
     required List<ReminderEntry> entries,
+    int targetPerDay = 1,
   }) async {
     AppLogger.log(
       '========================================',
@@ -358,6 +388,7 @@ class NotificationService {
         habitId: habitId,
         habitTitle: habitTitle,
         entry: entry,
+        countsSteps: targetPerDay > 1,
       );
     }
 
@@ -376,6 +407,7 @@ class NotificationService {
     required String habitId,
     required String habitTitle,
     required ReminderEntry entry,
+    required bool countsSteps,
   }) async {
     final scheduledDate = tz.TZDateTime(
       tz.local,
@@ -396,7 +428,7 @@ class NotificationService {
       habitTitle,
       'Time to complete your habit.',
       scheduledDate,
-      _habitNotificationDetails(),
+      _habitNotificationDetails(withDoneAction: true, countsSteps: countsSteps),
       androidScheduleMode:
       AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: switch (entry.repeat) {
@@ -413,8 +445,17 @@ class NotificationService {
   // Notification Details
   // =========================================================
 
-  NotificationDetails _habitNotificationDetails() {
-    return const NotificationDetails(
+  /// [withDoneAction] adds the Done button ("+1" when [countsSteps],
+  /// for habits with a daily target). The button completes the habit
+  /// without opening the app and dismisses the notification.
+  NotificationDetails _habitNotificationDetails({
+    bool withDoneAction = false,
+    bool countsSteps = false,
+  }) {
+    final label =
+        countsSteps ? ReminderActions.stepLabel : ReminderActions.doneLabel;
+
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
@@ -423,12 +464,26 @@ class NotificationService {
         priority: Priority.high,
         playSound: true,
         enableVibration: true,
+        actions: withDoneAction
+            ? [
+                AndroidNotificationAction(
+                  ReminderActions.doneActionId,
+                  label,
+                  cancelNotification: true,
+                ),
+              ]
+            : null,
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBanner: true,
         presentList: true,
         presentSound: true,
+        categoryIdentifier: !withDoneAction
+            ? null
+            : countsSteps
+                ? ReminderActions.iosStepCategory
+                : ReminderActions.iosDoneCategory,
       ),
     );
   }

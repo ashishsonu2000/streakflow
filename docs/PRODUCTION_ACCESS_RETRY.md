@@ -228,7 +228,7 @@ Build 15 is the build live on Closed testing (confirmed 3 Nov 2026).
 | Date | Tester | Channel (Play / email / chat) | Feedback | Action | Build |
 |---|---|---|---|---|---|
 | 16 Oct 2026 | S.Y. (Galaxy A37, build 14) | Play private feedback, 5★ | Count each glass of water toward a daily goal of 8 and see progress | Daily targets count each step (+1 · 3/8); replied in Play 24 Oct | 15 |
-| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Not built yet, no reply yet (found 9 Nov) | — |
+| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Replied in Play 9 Nov ("planned for the next update"); Done / +1 button on reminders added | 26 (evening nudge: not yet) |
 | 3 Nov 2026 | Testers Community (paid testing service) | PDF report | No way to rate the app | "Rate StreakFlow" in Settings → About (opens the Play listing); one-time in-app review prompt after a 7-day streak | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | No walkthrough for new users | The 6-step onboarding already existed; added 5 first-use tips on the dashboard (Next tip / Got it / close) | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | Store description too short, few keywords | Rewrite the Play description with keywords and bullet points | listing |
@@ -270,6 +270,43 @@ What's new, based on tester feedback:
 • Calendar completion % now counts only the days so far
 • Add Habit button moves out of the way while you scroll
 Keep the feedback coming: Settings → Send feedback
+</en-US>
+```
+
+## 9b. Build 26 (1.0.0+26, 9 Nov 2026)
+
+Responds to Play private feedback from P.R.S. (24 Oct, §8): a "Done"
+button right in the reminder notification. The second half of that
+request (an evening reminder only when a habit is still pending) is not
+in this build.
+
+| Change | File |
+|---|---|
+| Reminder notifications get a **Done** button (**+1** for habits with a daily target). It completes the habit (or records one step) without opening the app and dismisses the notification. Android background handler + iOS notification categories | `lib/features/notifications/domain/services/reminder_actions.dart`, `.../notification_service.dart`, `.../schedule_habit_reminder_usecase.dart` |
+| `ActionBroadcastReceiver` registered (needed for notification buttons) | `android/app/src/main/AndroidManifest.xml` |
+| After a background Done, the app reloads its screens when next shown (`reminder_action_pending_refresh` flag + `AppLifecycleListener`); taps the UI receives directly go through `HabitCommandNotifier` | `lib/main.dart`, `.../habit_command_notifier.dart` (`refreshViews()`) |
+| **Bug fix:** editing a habit reset today's step progress (e.g. 3/8 → 0/8), because `UpdateHabitUseCase` rebuilt the habit without `progressDate`/`progressCount`; it now keeps them | `lib/features/habits/domain/usecases/update_habit_usecase.dart` |
+| Tests (payload parsing, action filter, refresh flag, edit keeps progress) | `test/features/notifications/reminder_actions_test.dart`, `test/features/habits/reminder_lifecycle_test.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 617 pass.
+Bundle: `StreakCalculator/releases/streakflow-1.0.0+26.aab`.
+
+Device test (9 Nov 2026, Pixel_API_35, release APK over existing data,
+"Drink water" 8/day): reminder shows **+1**; tapping it with the app in
+the background → 0/8 to 1/8, screen refreshed on return; +1 in the app →
+1/8, edit the reminder time → still 1/8 (fix), kill the process, +1 from
+the notification with no app process running → **2/8** after reopening.
+Notification dismissed each time; no crash. Not tested: iOS, and a habit
+with no daily target ("Done" label; same code path).
+
+Release notes (Play, under 500 characters):
+
+```
+<en-US>
+What's new, based on tester feedback:
+• Reminders now have a Done button: tick off a habit right from the notification without opening the app. For daily targets like 8 glasses of water, it adds +1
+• Fixed: editing a habit no longer resets today's progress on daily targets
+Thanks for the feedback, keep it coming: Settings → Send feedback
 </en-US>
 ```
 
@@ -315,8 +352,8 @@ lists, and screenshots that show the features. Through Play private
 feedback, one tester asked to count each glass of water toward a daily
 goal of 8; build 15 added daily targets that count each step (+1 · 3/8).
 Another asked for a "Done" button in reminder notifications and an
-evening reminder only when a habit is still pending, which is planned
-for the next update. My own testing found that the calendar's completion
+evening reminder only when a habit is still pending; build 26 added the
+Done button (+1 for daily targets), and the evening reminder is planned. My own testing found that the calendar's completion
 rate counted future days, the keyboard reopened unexpectedly in the habit
 form, and the status bar was hard to read on light screens.
 
@@ -349,6 +386,10 @@ insights, reports, themes and more reminders per habit.
   6-step setup after testers asked for more guidance; the calendar's
   completion rate counts only days so far; the Add Habit button moves
   aside while scrolling.
+- Build 26: a Done button on reminder notifications (+1 for daily
+  targets) that ticks off the habit without opening the app, asked for
+  in Google Play private feedback; editing a habit no longer resets
+  today's progress on daily targets.
 - Store listing: a longer description with feature lists and the words
   people search for (habit tracker, daily routine, water, exercise,
   reminders), and new screenshots with captions for each main feature.
@@ -359,15 +400,15 @@ vitals show no user-perceived crashes or ANRs in the last 28 days. Every
 release passes 609 automated tests and a manual launch test of the
 release build on an emulator before upload. Premium purchase, restore and
 cancel were tested end to end with Google Play license testing. The
-changes testers asked for are in build 25, which testers used for
-4 days before this application.
+changes testers asked for are in builds 25 and 26 (build 25 live since
+5 Nov 2026; build 26 **[check: live date]**).
 
 **10. What did you do differently this time?**
 The first time, my invitation told testers that installing was enough, so
 they didn't use the app, and there was no way to send feedback from the
 app. This time I asked testers to use the app every day, added in-app
 feedback, brought in a paid testing service for broader device coverage,
-logged every piece of feedback, and shipped two updates (builds 15 and 25)
+logged every piece of feedback, and shipped updates (builds 15, 25 and 26)
 whose release notes name the changes testers asked for.
 
 ### Screenshot captions (for the new Play screenshots)

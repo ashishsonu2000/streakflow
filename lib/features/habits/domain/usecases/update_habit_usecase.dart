@@ -57,6 +57,10 @@ class UpdateHabitUseCase {
     // Build updated domain model
     // =========================================================
 
+    // Today's step count (daily targets) isn't part of the form: keep
+    // it, or editing a habit would reset e.g. 3/8 glasses to 0/8.
+    final existing = await _repository.getById(request.id);
+
     final habit = Habit(
       id: request.id,
       title: request.title,
@@ -113,6 +117,11 @@ class UpdateHabitUseCase {
 
       completedToday:
       request.completedToday,
+
+      progressDate:
+      existing?.progressDate,
+      progressCount:
+      existing?.progressCount ?? 0,
     );
 
     AppLogger.log(
