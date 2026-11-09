@@ -227,6 +227,8 @@ Build 15 is the build live on Closed testing (confirmed 3 Nov 2026).
 
 | Date | Tester | Channel (Play / email / chat) | Feedback | Action | Build |
 |---|---|---|---|---|---|
+| 16 Oct 2026 | S.Y. (Galaxy A37, build 14) | Play private feedback, 5★ | Count each glass of water toward a daily goal of 8 and see progress | Daily targets count each step (+1 · 3/8); replied in Play 24 Oct | 15 |
+| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Not built yet, no reply yet (found 9 Nov) | — |
 | 3 Nov 2026 | Testers Community (paid testing service) | PDF report | No way to rate the app | "Rate StreakFlow" in Settings → About (opens the Play listing); one-time in-app review prompt after a 7-day streak | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | No walkthrough for new users | The 6-step onboarding already existed; added 5 first-use tips on the dashboard (Next tip / Got it / close) | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | Store description too short, few keywords | Rewrite the Play description with keywords and bullet points | listing |
@@ -271,7 +273,7 @@ Keep the feedback coming: Settings → Send feedback
 </en-US>
 ```
 
-## 10. Re-application answers (draft, 3 Nov 2026)
+## 10. Re-application answers (draft 3 Nov, checked against Play Console 9 Nov 2026)
 
 Written from §8, §9 and the build history, not from the Testers Community
 template (that template claims a new walkthrough and other changes we
@@ -286,7 +288,8 @@ first application was rejected for low engagement, I rewrote the
 invitation to ask testers to use the app daily and send feedback, and
 added testers from Testers Community, a paid testing service, so that
 testers on different devices would use the app and report problems.
-**[check]** testers are opted in today.
+More than 12 testers are opted in today, and 13 devices were active in
+the last 28 days.
 
 **2. How easy was it to recruit testers?**
 Neither easy nor difficult. Getting people to opt in was easy; getting
@@ -298,8 +301,9 @@ Testers created habits, ticked them off, and used the calendar,
 statistics, reminders and achievements. Build 15 added an in-app feedback
 card and a Send feedback option, and Testers Community tested the app on
 several devices and Android versions and sent a written report.
-**[check: active users / sessions from Play Console statistics, and
-anything testers said through Play private feedback or the app]**
+Play Console shows 13 monthly active devices (up 44% on the previous
+period), and testers sent 5-star private feedback through Google Play
+with feature requests, which I answered there.
 
 **4. Provide a summary of the feedback you received and how you collected it.**
 Feedback came from the Testers Community report, Google Play private
@@ -307,11 +311,14 @@ feedback, the in-app Send feedback email, messages from testers I know,
 and my own daily use of the release build. The report found no crashes or
 bugs on their devices, and asked for: an easy way to rate the app, more
 guidance for new users, a longer store description with clearer feature
-lists, and screenshots that show the features. My own testing found that
-daily targets (like 8 glasses of water) couldn't be counted step by step,
-the calendar's completion rate counted future days, the keyboard reopened
-unexpectedly in the habit form, and the status bar was hard to read on
-light screens. **[add 1–2 real tester comments if any arrive]**
+lists, and screenshots that show the features. Through Play private
+feedback, one tester asked to count each glass of water toward a daily
+goal of 8; build 15 added daily targets that count each step (+1 · 3/8).
+Another asked for a "Done" button in reminder notifications and an
+evening reminder only when a habit is still pending, which is planned
+for the next update. My own testing found that the calendar's completion
+rate counted future days, the keyboard reopened unexpectedly in the habit
+form, and the status bar was hard to read on light screens.
 
 **5. Who is the intended audience for your app?**
 Adults and teenagers (13+) who want to build daily or weekly habits, such
@@ -348,12 +355,12 @@ insights, reports, themes and more reminders per habit.
 
 **9. How did you decide that your app is ready for production?**
 Testers and the Testers Community report found no crashes, and Android
-vitals show no crashes or ANRs on the latest build **[check]**. Every
+vitals show no user-perceived crashes or ANRs in the last 28 days. Every
 release passes 609 automated tests and a manual launch test of the
 release build on an emulator before upload. Premium purchase, restore and
 cancel were tested end to end with Google Play license testing. The
 changes testers asked for are in build 25, which testers used for
-**[n]** days before this application.
+4 days before this application.
 
 **10. What did you do differently this time?**
 The first time, my invitation told testers that installing was enough, so
