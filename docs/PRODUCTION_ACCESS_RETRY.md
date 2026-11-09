@@ -291,6 +291,10 @@ in this build.
 `flutter analyze`: no issues. `flutter test`: all 617 pass.
 Bundle: `StreakCalculator/releases/streakflow-1.0.0+26.aab`.
 
+**Uploaded and live on Closed testing 9 Nov 2026.** Next: give testers a
+few days with the Done button, then re-apply for production (§10 has no
+**[check]** spots left).
+
 Device test (9 Nov 2026, Pixel_API_35, release APK over existing data,
 "Drink water" 8/day): reminder shows **+1**; tapping it with the app in
 the background → 0/8 to 1/8, screen refreshed on return; +1 in the app →
@@ -397,11 +401,11 @@ insights, reports, themes and more reminders per habit.
 **9. How did you decide that your app is ready for production?**
 Testers and the Testers Community report found no crashes, and Android
 vitals show no user-perceived crashes or ANRs in the last 28 days. Every
-release passes 609 automated tests and a manual launch test of the
+release passes 617 automated tests and a manual launch test of the
 release build on an emulator before upload. Premium purchase, restore and
 cancel were tested end to end with Google Play license testing. The
 changes testers asked for are in builds 25 and 26 (build 25 live since
-5 Nov 2026; build 26 **[check: live date]**).
+5 Nov 2026, build 26 live since 9 Nov 2026).
 
 **10. What did you do differently this time?**
 The first time, my invitation told testers that installing was enough, so
