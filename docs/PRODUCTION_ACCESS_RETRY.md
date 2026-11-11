@@ -427,3 +427,26 @@ captures with the demo habits.
 4. Track your progress: streaks, completion and XP for every habit
 5. Earn achievements: XP, levels and milestones keep you going
 6. Never forget a habit: reminders at the time you choose
+
+## 11. Second application submitted (11 Nov 2026, 2:14 PM)
+
+Applied from the Play Console dashboard. Status: "We have your application
+for production access ... usually takes 7 days or less." Google will email
+the account owner. Each box has a 300-character limit, so §10 was
+shortened. Exact text sent:
+
+| Question | Answer sent |
+|---|---|
+| How did you recruit users? | Friends, family and colleagues, invited by WhatsApp and email with the opt-in link. After the first rejection I asked testers to use the app daily and send feedback, and added Testers Community, a paid testing service, for more devices. 12+ testers opted in; 13 devices active in the last 28 days. |
+| How easy was it to recruit? | Neither difficult or easy |
+| Engagement | Testers created habits, ticked them off daily and used daily targets, the calendar, statistics, reminders and achievements. Play Console shows 13 monthly active devices (up 44%). Testers sent private feedback on Google Play with feature requests, and Testers Community tested on several devices. |
+| Feedback summary | Collected via Google Play private feedback, in-app Send feedback, a Testers Community report and tester messages. Requests: count each glass of water (daily targets, build 15), a Done button on reminders (build 26), a way to rate the app and tips for new users (build 25). No crashes found. |
+| Intended audience | (unchanged from the first application) StreakFlow is for teens (13+) and adults who want to build daily or weekly habits, like fitness, study, health, finance or mindfulness. They can track streaks and progress offline without creating an account. It isn't designed for children under 13. |
+| Value to users | StreakFlow tracks habits with streaks that follow each habit's schedule, so off days never break a streak. Daily targets count each step (8 glasses of water) and reminders have a Done button. Calendar, stats and achievements; works offline, no account; free for up to 20 habits, optional Premium. |
+| Installs in first year | 0 - 10K |
+| Changes from the closed test | From tester feedback: daily targets that count each step and in-app Send feedback (build 15); Rate StreakFlow, a review prompt and first-use tips (build 25); a Done button on reminders and a fix so editing keeps today's progress (build 26); a longer store description and captioned screenshots. |
+| Why ready for production | No crashes found by testers or the Testers Community report; Android vitals show no crashes or ANRs in 28 days. Every release passes 617 automated tests and a manual test of the release build. Premium purchase, restore and cancel tested with license testers. Tester requests shipped in builds 25-26. |
+| What did you do differently? | Last time I told testers installing was enough, so few used the app, and there was no in-app feedback. This time I asked testers to use it daily, added in-app feedback, added a paid testing service for more devices, logged all feedback, and shipped builds 15, 25 and 26 with what testers asked for. |
+
+While waiting: keep testers active on Closed testing, answer any new Play
+private feedback, and don't change the testing tracks.
