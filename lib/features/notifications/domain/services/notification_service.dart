@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'evening_check_in.dart';
 import 'reminder_actions.dart';
 import 'reminder_schedule.dart';
 
@@ -34,6 +35,28 @@ class NotificationService {
     final preferences = await SharedPreferences.getInstance();
     return preferences.getBool(remindersEnabledKey) ?? true;
   }
+
+  /// iOS categories that attach the Done / +1 button.
+  static final List<DarwinNotificationCategory> _darwinCategories = [
+    DarwinNotificationCategory(
+      ReminderActions.iosDoneCategory,
+      actions: [
+        DarwinNotificationAction.plain(
+          ReminderActions.doneActionId,
+          ReminderActions.doneLabel,
+        ),
+      ],
+    ),
+    DarwinNotificationCategory(
+      ReminderActions.iosStepCategory,
+      actions: [
+        DarwinNotificationAction.plain(
+          ReminderActions.doneActionId,
+          ReminderActions.stepLabel,
+        ),
+      ],
+    ),
+  ];
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _notifications.resolvePlatformSpecificImplementation<
@@ -134,26 +157,7 @@ class NotificationService {
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
-      notificationCategories: [
-        DarwinNotificationCategory(
-          ReminderActions.iosDoneCategory,
-          actions: [
-            DarwinNotificationAction.plain(
-              ReminderActions.doneActionId,
-              ReminderActions.doneLabel,
-            ),
-          ],
-        ),
-        DarwinNotificationCategory(
-          ReminderActions.iosStepCategory,
-          actions: [
-            DarwinNotificationAction.plain(
-              ReminderActions.doneActionId,
-              ReminderActions.stepLabel,
-            ),
-          ],
-        ),
-      ],
+      notificationCategories: _darwinCategories,
     );
 
     final settings = InitializationSettings(
@@ -438,6 +442,94 @@ class NotificationService {
         ReminderRepeat.monthly => DateTimeComponents.dayOfMonthAndTime,
       },
       payload: ReminderIds.payload(habitId),
+    );
+  }
+
+  // =========================================================
+  // Evening Check-in
+  // =========================================================
+
+  /// Replaces the scheduled evening check-ins with [entries] (see
+  /// EveningCheckIn). An empty list just removes them.
+  Future<void> scheduleEveningCheckIns(
+    List<EveningCheckInEntry> entries,
+  ) async {
+    await cancelEveningCheckIns();
+
+    if (entries.isEmpty ||
+        !await isPermissionGranted() ||
+        !await remindersSwitchedOn()) {
+      AppLogger.log(
+        '[EveningCheckIn] Nothing scheduled '
+        '(${entries.length} planned, reminders off or none pending)',
+      );
+      return;
+    }
+
+    for (final entry in entries) {
+      final single = entry.single;
+
+      await _notifications.zonedSchedule(
+        entry.id,
+        entry.title,
+        entry.body,
+        tz.TZDateTime(
+          tz.local,
+          entry.at.year,
+          entry.at.month,
+          entry.at.day,
+          entry.at.hour,
+          entry.at.minute,
+        ),
+        _habitNotificationDetails(
+          withDoneAction: single != null,
+          countsSteps: (single?.targetPerDay ?? 1) > 1,
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: ReminderIds.eveningPayload(single?.id),
+      );
+    }
+
+    AppLogger.log(
+      '[EveningCheckIn] Scheduled ${entries.length}: $entries',
+    );
+  }
+
+  /// Cancels every scheduled evening check-in.
+  Future<void> cancelEveningCheckIns() async {
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.payload?.startsWith(ReminderIds.eveningPayloadPrefix) ??
+          false) {
+        await _notifications.cancel(request.id);
+      }
+    }
+  }
+
+  /// Minimal setup for scheduling from the background isolate that
+  /// handles Done / +1 taps: time zone and plugin, no permission
+  /// prompts (no UI there).
+  Future<void> initializeInBackground() async {
+    tz.initializeTimeZones();
+    try {
+      final deviceTimezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(deviceTimezone.identifier));
+    } catch (error) {
+      tz.setLocalLocation(tz.UTC);
+    }
+
+    await _notifications.initialize(
+      InitializationSettings(
+        android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+          notificationCategories: _darwinCategories,
+        ),
+      ),
+      onDidReceiveBackgroundNotificationResponse:
+          onReminderActionInBackground,
     );
   }
 

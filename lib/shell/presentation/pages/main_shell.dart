@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ads/ad_providers.dart';
 import '../../../core/billing/premium_store.dart';
+import '../../../features/notifications/presentation/providers/evening_check_in_provider.dart';
 import '../../../features/notifications/presentation/providers/reminder_entitlement_sync.dart';
 import '../../../features/calendar/presentation/pages/calendar_page.dart';
 import '../../../features/dashboard/presentation/pages/dashboard_page.dart';
@@ -38,6 +39,8 @@ class _MainShellState extends ConsumerState<MainShell> {
       onResume: () {
         ref.read(premiumStoreProvider.notifier).onAppResumed();
         ref.read(streakRefresherProvider).refreshIfNewDay();
+        // A new day, or habits done elsewhere (a reminder's Done).
+        ref.read(syncEveningCheckInsProvider)();
       },
     );
 
@@ -59,6 +62,9 @@ class _MainShellState extends ConsumerState<MainShell> {
         // are scheduled, and keep extra (Premium) reminder times in line
         // with the plan.
         ref.read(reminderEntitlementSyncProvider);
+
+        // Evening check-in for habits still pending (kept a week ahead).
+        ref.read(syncEveningCheckInsProvider)();
 
         ref.read(adsControllerProvider.notifier).initialize();
       }

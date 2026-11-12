@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../calendar/presentation/providers/calendar_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../notifications/presentation/providers/evening_check_in_provider.dart';
 import '../../../statistics/presentation/provider/statistics_provider.dart';
 
 import '../../domain/enums/habit_frequency.dart';
@@ -365,8 +366,12 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
   // =========================================================
 
   /// Reloads the screens that show habit data (also used after a
-  /// reminder's Done button completed a habit in the background).
+  /// reminder's Done button completed a habit in the background), and
+  /// brings the evening check-in up to date (it lists pending habits).
   void refreshViews() {
+    // Fire-and-forget; never throws.
+    ref.read(syncEveningCheckInsProvider)();
+
     AppLogger.log(
       'Refreshing dependent providers...',
     );

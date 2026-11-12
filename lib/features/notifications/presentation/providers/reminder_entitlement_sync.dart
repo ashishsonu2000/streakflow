@@ -15,7 +15,11 @@ import 'notification_usecase_provider.dart';
 ///   3: reminders follow the habit's schedule (weekly habits only on
 ///      their weekdays, monthly on their day), and end-dated habits no
 ///      longer schedule one alarm per day.
-const reminderScheduleVersion = 3;
+///   4: the Done / +1 button (build 26). Android keeps the details a
+///      repeating reminder was scheduled with, so reminders scheduled
+///      by an earlier build never showed the button until the habit
+///      was edited.
+const reminderScheduleVersion = 4;
 
 const _versionKey = 'reminder_schedule_version';
 

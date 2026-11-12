@@ -9,6 +9,9 @@ import '../../../habits/data/datasource/habit_local_datasource_impl.dart';
 import '../../../habits/data/mapper/habit_mapper.dart';
 import '../../../habits/data/repositories/habit_repository_impl.dart';
 import '../../../habits/domain/usecases/complete_habit_usecase.dart';
+import 'evening_check_in.dart';
+import 'notification_service.dart';
+import 'reminder_schedule.dart';
 
 /// The "Done" button on habit reminders (asked for in Play tester
 /// feedback, 24 Oct 2026).
@@ -31,7 +34,10 @@ abstract final class ReminderActions {
   /// app reloads its screens when it is next shown.
   static const String pendingRefreshKey = 'reminder_action_pending_refresh';
 
-  static const String _payloadPrefix = 'habit:';
+  static const List<String> _payloadPrefixes = [
+    'habit:',
+    ReminderIds.eveningPayloadPrefix,
+  ];
 
   /// The habit id behind a Done / +1 tap, or null for any other tap
   /// (the notification body, the test notification, ...).
@@ -40,11 +46,17 @@ abstract final class ReminderActions {
     return habitIdFromPayload(response.payload);
   }
 
-  /// Reverse of `ReminderIds.payload`.
+  /// Reverse of `ReminderIds.payload` and `ReminderIds.eveningPayload`
+  /// (null for a check-in about several habits).
   static String? habitIdFromPayload(String? payload) {
-    if (payload == null || !payload.startsWith(_payloadPrefix)) return null;
-    final id = payload.substring(_payloadPrefix.length);
-    return id.isEmpty ? null : id;
+    if (payload == null) return null;
+    for (final prefix in _payloadPrefixes) {
+      if (payload.startsWith(prefix)) {
+        final id = payload.substring(prefix.length);
+        return id.isEmpty ? null : id;
+      }
+    }
+    return null;
   }
 
   /// Completes [habitId] for today. Returns false (and logs) when the
@@ -59,7 +71,9 @@ abstract final class ReminderActions {
       AppLogger.log('Reminder action: completed $habitId');
       return true;
     } catch (error) {
-      AppLogger.log('Reminder action: could not complete $habitId: $error');
+      AppLogger.always(
+        '[ReminderAction] could not complete $habitId: $error',
+      );
       return false;
     }
   }
@@ -77,6 +91,9 @@ abstract final class ReminderActions {
   }
 }
 
+/// The background isolate's database (see onReminderActionInBackground).
+IsarService? _backgroundDatabase;
+
 /// Runs in a background isolate when Done / +1 is tapped while the app's
 /// UI isn't handling it (Android always uses this path for buttons that
 /// don't open the app).
@@ -85,21 +102,46 @@ Future<void> onReminderActionInBackground(NotificationResponse response) async {
   final habitId = ReminderActions.habitIdFor(response);
   if (habitId == null) return;
 
+  // Release-visible (adb logcat): this isolate can't be debugged
+  // otherwise. Habit ids only, no titles.
+  AppLogger.always('[ReminderAction] background tap for $habitId');
+
   // Plugins (path_provider, shared_preferences) in this isolate.
   DartPluginRegistrant.ensureInitialized();
 
-  final completeHabit = CompleteHabitUseCase(
-    HabitRepositoryImpl(
-      HabitLocalDataSourceImpl(
-        // Own instance: this isolate shares no state with the app's.
-        IsarService(inspector: false),
-        const HabitMapper(),
-      ),
+  final repository = HabitRepositoryImpl(
+    HabitLocalDataSourceImpl(
+      // Own instance: this isolate shares no state with the app's. Kept
+      // for the isolate's lifetime, which spans many taps: Isar can't
+      // open the same database twice in one isolate, so a fresh
+      // IsarService per tap made every tap after the first fail.
+      _backgroundDatabase ??= IsarService(inspector: false),
+      const HabitMapper(),
     ),
   );
 
-  if (await ReminderActions.complete(habitId, completeHabit)) {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(ReminderActions.pendingRefreshKey, true);
+  final completed = await ReminderActions.complete(
+    habitId,
+    CompleteHabitUseCase(repository),
+  );
+  AppLogger.always('[ReminderAction] completed=$completed');
+  if (!completed) return;
+
+  final preferences = await SharedPreferences.getInstance();
+  await preferences.setBool(ReminderActions.pendingRefreshKey, true);
+
+  // The habit is no longer pending: drop it from tonight's check-in
+  // (or the check-in itself), even if the app isn't opened today.
+  final service = NotificationService();
+  try {
+    await service.initializeInBackground();
+  } catch (error, stackTrace) {
+    AppLogger.always(
+      '[ReminderAction] notifications unavailable: $error\n$stackTrace',
+    );
+    return;
   }
+  final planned =
+      await EveningCheckIn.sync(repository: repository, service: service);
+  AppLogger.always('[ReminderAction] check-ins planned after sync: $planned');
 }

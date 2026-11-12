@@ -228,7 +228,7 @@ Build 15 is the build live on Closed testing (confirmed 3 Nov 2026).
 | Date | Tester | Channel (Play / email / chat) | Feedback | Action | Build |
 |---|---|---|---|---|---|
 | 16 Oct 2026 | S.Y. (Galaxy A37, build 14) | Play private feedback, 5★ | Count each glass of water toward a daily goal of 8 and see progress | Daily targets count each step (+1 · 3/8); replied in Play 24 Oct | 15 |
-| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Replied in Play 9 Nov ("planned for the next update"); Done / +1 button on reminders added | 26 (evening nudge: not yet) |
+| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Replied in Play 9 Nov ("planned for the next update"); Done / +1 button on reminders added | 26 (Done button), 27 (evening check-in) |
 | 3 Nov 2026 | Testers Community (paid testing service) | PDF report | No way to rate the app | "Rate StreakFlow" in Settings → About (opens the Play listing); one-time in-app review prompt after a 7-day streak | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | No walkthrough for new users | The 6-step onboarding already existed; added 5 first-use tips on the dashboard (Next tip / Got it / close) | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | Store description too short, few keywords | Rewrite the Play description with keywords and bullet points | listing |
@@ -314,6 +314,40 @@ Thanks for the feedback, keep it coming: Settings → Send feedback
 </en-US>
 ```
 
+## 9c. Build 27 (1.0.0+27, 11 Nov 2026)
+
+Second half of P.R.S.'s Play private feedback (24 Oct, §8): an evening
+reminder only when a habit is still pending.
+
+| Change | File |
+|---|---|
+| **Evening check-in**: one notification in the evening (default 8:00 PM), only when a habit with a reminder is still not done that day. One habit pending: its name and a Done / +1 button; several: "3 habits still pending" with their names. Nothing pending: no notification | `lib/features/notifications/domain/services/evening_check_in.dart` |
+| A notification can't decide at fire time, so one-off check-ins are kept scheduled for the next 7 days (at most 7 alarms) and redone after every habit change, at startup, on resume, and after a reminder's Done / +1 tap in the background | `.../notification_service.dart` (`scheduleEveningCheckIns`, `cancelEveningCheckIns`, `initializeInBackground`), `.../reminder_actions.dart`, `.../habit_command_notifier.dart` (`refreshViews()`), `lib/shell/presentation/pages/main_shell.dart` |
+| Only habits whose own reminder comes before the check-in time are listed; follows each habit's schedule (weekdays, start/end dates) | `evening_check_in.dart` (`EveningCheckInPlanner`) |
+| Settings → Notifications: "Evening check-in" switch (on by default) and "Check-in time"; off with the Habit Reminders switch | `.../notification_settings_page.dart`, `.../evening_check_in_provider.dart` |
+| Tests: planner rules, text, payloads, settings | `test/features/notifications/evening_check_in_test.dart` |
+| **Fix (bug in build 26):** only the first Done / +1 tap after the app started worked. The background isolate lives on between taps and opened a new Isar instance each time; the second `Isar.open` threw "Instance has already been opened", so the habit wasn't completed. Now one database per isolate | `.../reminder_actions.dart` (`_backgroundDatabase`) |
+| **Fix (bug in build 26):** reminders scheduled before build 26 never showed the Done button (Android keeps the details a repeating reminder was scheduled with). `reminderScheduleVersion` 3 → 4 reschedules every reminder once | `.../reminder_entitlement_sync.dart` |
+| Background Done / +1 taps log to `adb logcat` in release builds too (`[ReminderAction] ...`, habit ids only), via the new `AppLogger.always` | `lib/core/utils/app_logger.dart`, `reminder_actions.dart`, `evening_check_in.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 635 pass.
+
+**Device test (emulator, release build, 12 Nov 2026):**
+
+| Check | Result |
+|---|---|
+| 4 / 2 / 1 habits pending: "4 habits still pending", "2 habits still pending" with names, single habit with Done | Pass |
+| Single daily-target habit: "Drink water / Still pending today (7/8). Tap +1 to log one." with +1 | Pass |
+| Done on a check-in, app in background: habit completed, notification dismissed | Pass |
+| Habit with a later reminder (or not due today) left out; check-in stays while any covered habit is pending | Pass |
+| After installing build 27, old reminders (Read, Morning walk) fire with the Done button | Pass |
+| Two +1 taps in one process: build 27 before the fix logged `IsarError: Instance has already been opened`, `completed=false`; after the fix both `completed=true`, check-ins resynced (`planned after sync: 6`, none left tonight) | Pass after fix |
+| iOS | Not tested |
+
+**Release notes (en-US, ≤500 chars):**
+New: evening check-in. If a habit with a reminder is still pending in the evening, StreakFlow sends one gentle nudge (8:00 PM by default; change or turn it off in Settings → Notifications). With one habit left, tap Done or +1 right in the notification.
+Fixed: the Done button now appears on all existing reminders, and works every time, not just the first time after opening the app.
+
 ## 10. Re-application answers (draft 3 Nov, checked against Play Console 9 Nov 2026)
 
 Written from §8, §9 and the build history, not from the Testers Community
@@ -357,7 +391,7 @@ feedback, one tester asked to count each glass of water toward a daily
 goal of 8; build 15 added daily targets that count each step (+1 · 3/8).
 Another asked for a "Done" button in reminder notifications and an
 evening reminder only when a habit is still pending; build 26 added the
-Done button (+1 for daily targets), and the evening reminder is planned. My own testing found that the calendar's completion
+Done button (+1 for daily targets), and build 27 the evening reminder. My own testing found that the calendar's completion
 rate counted future days, the keyboard reopened unexpectedly in the habit
 form, and the status bar was hard to read on light screens.
 
