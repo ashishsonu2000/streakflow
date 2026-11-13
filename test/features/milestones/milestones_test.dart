@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:streak_calculator_flutter/features/achievements/domain/enums/achievement_type.dart';
@@ -6,6 +7,7 @@ import 'package:streak_calculator_flutter/features/achievements/domain/models/ac
 import 'package:streak_calculator_flutter/features/milestones/domain/achievement_celebrations.dart';
 import 'package:streak_calculator_flutter/features/milestones/domain/comeback_reminder.dart';
 import 'package:streak_calculator_flutter/features/milestones/domain/streak_milestones.dart';
+import 'package:streak_calculator_flutter/features/notifications/domain/services/notification_service.dart';
 import 'package:streak_calculator_flutter/features/notifications/domain/services/reminder_schedule.dart';
 import 'package:streak_calculator_flutter/features/sharing/domain/share_moment.dart';
 
@@ -214,6 +216,37 @@ void main() {
       expect(moment.shareText, contains('"streak7"'));
       expect(moment.shareText, contains('desc streak7'));
       expect(moment.shareText, contains(AppLinks.playStore));
+    });
+  });
+  group('clearing milestone notifications', () {
+    bool isMilestone({int? id, String? channelId, String? payload}) =>
+        NotificationService.isMilestoneNotification(
+          ActiveNotification(id: id, channelId: channelId, payload: payload),
+        );
+
+    test('Android: milestone channel, but not the comeback reminder', () {
+      expect(isMilestone(id: 42, channelId: 'milestones'), isTrue);
+      expect(
+        isMilestone(id: ReminderIds.comeback, channelId: 'milestones'),
+        isFalse,
+      );
+    });
+
+    test('habit reminders and check-ins stay', () {
+      expect(isMilestone(id: 42, channelId: 'habit_reminders'), isFalse);
+      expect(isMilestone(id: 42), isFalse);
+    });
+
+    test('iOS: by payload', () {
+      expect(isMilestone(id: 42, payload: ReminderIds.milestonePayload), isTrue);
+      expect(
+        isMilestone(id: 42, payload: ReminderIds.comebackPayload),
+        isFalse,
+      );
+    });
+
+    test('a notification without an id is left alone', () {
+      expect(isMilestone(channelId: 'milestones'), isFalse);
     });
   });
 }

@@ -362,9 +362,10 @@ nudge users who drift away.
 | Settings → Notifications: "Milestone alerts" and "Comeback reminder" switches (on by default; off with Habit Reminders) | `.../notification_settings_page.dart`, `.../milestones/presentation/milestone_providers.dart` |
 | **Sharing**: a square image card (streak or achievement, StreakFlow branding) plus text with the Play link, through the system share sheet; text only if the image fails. From every celebration, Habit Details (share icon when the streak > 0) and each unlocked achievement (share icon replaces the check mark). Free for everyone | `lib/features/sharing/`, `.../habit_detail_page.dart`, `.../achievement_card.dart` |
 | The 7-day rating prompt waits while a celebration is on screen | `lib/features/dashboard/widgets/dashboard_body.dart` |
-| Tests: milestone detection, same-day dedupe, background queue, achievement seeding, comeback timing, share text, dialog on a small phone with a long name, opaque image corners | `test/features/milestones/`, `test/features/sharing/`, `achievement_card_test.dart` |
+| The "🔥 N-day streak!" notification is cleared from the shade when the app shows the celebration (Android: milestones channel minus the comeback reminder; iOS: by payload) | `notification_service.dart` (`clearMilestoneNotifications`), `celebration_host.dart` |
+| Tests: milestone detection, same-day dedupe, background queue, achievement seeding, comeback timing, share text, dialog on a small phone with a long name, opaque image corners, which notifications are cleared | `test/features/milestones/`, `test/features/sharing/`, `achievement_card_test.dart` |
 
-`flutter analyze`: no issues. `flutter test`: all 655 pass.
+`flutter analyze`: no issues. `flutter test`: all 659 pass.
 
 **Device test (emulator, release build, 13 Nov 2026):**
 
@@ -384,8 +385,6 @@ Notes:
   access is approved; until then they see "item not found".
 - A reminder's +1 logs one and dismisses the notification (as in build 27),
   so a multi-count habit can't be finished from one reminder.
-- The milestone notification stays in the shade after the celebration has
-  been shown in the app.
 
 **Release notes (en-US, ≤500 chars, 309):**
 New: celebrate streak milestones (3, 7, 30 days and more) and achievements, and share them with friends as an image. Share any streak from Habit Details or any unlocked achievement. A gentle nudge if you haven't opened StreakFlow for 3 days. Turn milestone alerts or the nudge off in Settings → Notifications.

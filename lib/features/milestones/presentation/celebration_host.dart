@@ -5,6 +5,7 @@ import '../../../core/storage/shared_preferences_provider.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../achievements/domain/models/achievement.dart';
 import '../../achievements/presentation/providers/achievements_provider.dart';
+import '../../notifications/presentation/providers/notification_service_provider.dart';
 import '../../sharing/domain/share_moment.dart';
 import '../../sharing/presentation/share_moment_dialog.dart';
 import '../domain/achievement_celebrations.dart';
@@ -116,7 +117,10 @@ class _CelebrationHostState extends ConsumerState<CelebrationHost> {
       if (moment == null) return;
 
       AppLogger.log('[Celebration] ${moment.headline}: ${moment.title}');
-      await showShareMomentDialog(context, moment, celebrate: true);
+      final shown = showShareMomentDialog(context, moment, celebrate: true);
+      // The "🔥 N-day streak!" notification has done its job.
+      ref.read(notificationServiceProvider).clearMilestoneNotifications();
+      await shown;
     } finally {
       CelebrationHost._busy = false;
     }

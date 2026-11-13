@@ -558,6 +558,33 @@ class NotificationService {
     );
   }
 
+  /// Removes "🔥 N-day streak!" notifications from the shade once the app
+  /// has celebrated them (they only exist to bring the user to the
+  /// celebration). Never throws.
+  Future<void> clearMilestoneNotifications() async {
+    try {
+      final active = await _notifications.getActiveNotifications();
+      for (final notification in active) {
+        if (isMilestoneNotification(notification)) {
+          await _notifications.cancel(notification.id!);
+        }
+      }
+    } catch (error) {
+      AppLogger.log('[Notification] could not clear milestones: $error');
+    }
+  }
+
+  /// Whether [notification] is a milestone alert. Android doesn't report
+  /// payloads, so it's the encouragement channel minus the comeback
+  /// reminder; iOS reports the payload but no channel.
+  static bool isMilestoneNotification(ActiveNotification notification) {
+    final id = notification.id;
+    if (id == null) return false;
+    if (notification.payload == ReminderIds.milestonePayload) return true;
+    return notification.channelId == _encouragementChannelId &&
+        id != ReminderIds.comeback;
+  }
+
   /// Replaces the comeback reminder (see ComebackReminder) with one at
   /// [at].
   Future<void> scheduleComebackReminder(DateTime at) async {
