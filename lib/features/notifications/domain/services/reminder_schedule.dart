@@ -89,6 +89,17 @@ abstract final class ReminderIds {
   static String eveningPayload([String? habitId]) =>
       '$eveningPayloadPrefix${habitId ?? ''}';
 
+  /// "🔥 7-day streak!" for [habitId] reaching [days].
+  static int milestone(String habitId, int days) =>
+      _stable('milestone#$habitId#$days');
+
+  static const milestonePayload = 'milestone:';
+
+  /// The single comeback reminder.
+  static final int comeback = _stable('comeback');
+
+  static const comebackPayload = 'comeback:';
+
   static int _stable(String value) {
     var hash = 0x811c9dc5;
     for (final unit in value.codeUnits) {

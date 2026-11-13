@@ -8,7 +8,10 @@ import '../../../../core/utils/app_logger.dart';
 import '../../../habits/data/datasource/habit_local_datasource_impl.dart';
 import '../../../habits/data/mapper/habit_mapper.dart';
 import '../../../habits/data/repositories/habit_repository_impl.dart';
+import '../../../habits/domain/models/habit.dart';
+import '../../../habits/domain/repositories/habit_repository.dart';
 import '../../../habits/domain/usecases/complete_habit_usecase.dart';
+import '../../../milestones/domain/streak_milestones.dart';
 import 'evening_check_in.dart';
 import 'notification_service.dart';
 import 'reminder_schedule.dart';
@@ -120,6 +123,8 @@ Future<void> onReminderActionInBackground(NotificationResponse response) async {
     ),
   );
 
+  final before = await repository.getById(habitId);
+
   final completed = await ReminderActions.complete(
     habitId,
     CompleteHabitUseCase(repository),
@@ -144,4 +149,49 @@ Future<void> onReminderActionInBackground(NotificationResponse response) async {
   final planned =
       await EveningCheckIn.sync(repository: repository, service: service);
   AppLogger.always('[ReminderAction] check-ins planned after sync: $planned');
+
+  await _celebrateMilestone(before, repository, preferences, service);
+}
+
+/// A milestone reached from the notification: a "7-day streak!"
+/// notification now, and the celebration (with Share) when the app is
+/// next opened.
+Future<void> _celebrateMilestone(
+  Habit? before,
+  HabitRepository repository,
+  SharedPreferences preferences,
+  NotificationService service,
+) async {
+  if (before == null) return;
+  try {
+    final after = await repository.getById(before.id);
+    if (after == null) return;
+
+    final days = await MilestoneTracker.record(
+      preferences,
+      habitId: after.id,
+      previous: before.currentStreak,
+      current: after.currentStreak,
+      now: DateTime.now(),
+    );
+    if (days == null) return;
+    AppLogger.always('[ReminderAction] milestone: $days days');
+
+    await MilestoneTracker.addPending(
+      preferences,
+      habitTitle: after.title,
+      days: days,
+    );
+    if (MilestoneTracker.alertsEnabledIn(preferences)) {
+      await service.showMilestone(
+        habitId: after.id,
+        habitTitle: after.title,
+        days: days,
+      );
+    }
+  } catch (error, stackTrace) {
+    AppLogger.always(
+      '[ReminderAction] milestone failed: $error\n$stackTrace',
+    );
+  }
 }

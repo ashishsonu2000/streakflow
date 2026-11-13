@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../milestones/domain/comeback_reminder.dart';
 import 'evening_check_in.dart';
 import 'reminder_actions.dart';
 import 'reminder_schedule.dart';
@@ -182,6 +183,14 @@ class NotificationService {
         _channelName,
         description: _channelDescription,
         importance: Importance.high,
+      ),
+    );
+
+    await _android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _encouragementChannelId,
+        _encouragementChannelName,
+        description: _encouragementChannelDescription,
       ),
     );
 
@@ -505,6 +514,69 @@ class NotificationService {
       }
     }
   }
+
+  // =========================================================
+  // Milestones & encouragement
+  // =========================================================
+
+  /// Separate channel, so people can mute these and keep reminders.
+  static const String _encouragementChannelId = 'milestones';
+  static const String _encouragementChannelName = 'Milestones & encouragement';
+  static const String _encouragementChannelDescription =
+      'Streak milestones and a nudge after a few days away';
+
+  NotificationDetails get _encouragementDetails => const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _encouragementChannelId,
+          _encouragementChannelName,
+          channelDescription: _encouragementChannelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBanner: true,
+          presentList: true,
+        ),
+      );
+
+  /// "🔥 7-day streak!" after a reminder's Done button completed a
+  /// milestone (the app isn't open to celebrate it).
+  Future<void> showMilestone({
+    required String habitId,
+    required String habitTitle,
+    required int days,
+  }) async {
+    if (!await isPermissionGranted() || !await remindersSwitchedOn()) return;
+
+    await _notifications.show(
+      ReminderIds.milestone(habitId, days),
+      '🔥 $days-day streak!',
+      '$habitTitle: $days days in a row. Open StreakFlow to share it.',
+      _encouragementDetails,
+      payload: ReminderIds.milestonePayload,
+    );
+  }
+
+  /// Replaces the comeback reminder (see ComebackReminder) with one at
+  /// [at].
+  Future<void> scheduleComebackReminder(DateTime at) async {
+    await cancelComebackReminder();
+    if (!await isPermissionGranted() || !await remindersSwitchedOn()) return;
+
+    await _notifications.zonedSchedule(
+      ReminderIds.comeback,
+      ComebackReminder.title,
+      ComebackReminder.body,
+      tz.TZDateTime(tz.local, at.year, at.month, at.day, at.hour, at.minute),
+      _encouragementDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: ReminderIds.comebackPayload,
+    );
+  }
+
+  Future<void> cancelComebackReminder() =>
+      _notifications.cancel(ReminderIds.comeback);
 
   /// Minimal setup for scheduling from the background isolate that
   /// handles Done / +1 taps: time zone and plugin, no permission

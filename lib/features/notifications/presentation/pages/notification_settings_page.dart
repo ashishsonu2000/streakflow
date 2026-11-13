@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 
+import '../../../milestones/presentation/milestone_providers.dart';
 import '../providers/evening_check_in_provider.dart';
 import '../providers/notification_service_provider.dart';
 
@@ -25,6 +26,7 @@ class NotificationSettingsPage extends ConsumerWidget {
     ).format(context);
     final checkInAvailable =
         notificationState.enabled && !notificationState.isLoading;
+    final encouragement = ref.watch(encouragementSettingsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -130,6 +132,44 @@ class NotificationSettingsPage extends ConsumerWidget {
             ),
           ),
 
+          const SizedBox(height: 8),
+
+          // Retention: celebrate milestones reached from a reminder, and
+          // one nudge after a few days away.
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile.adaptive(
+                  secondary: const Icon(Icons.emoji_events_outlined),
+                  title: const Text('Milestone alerts'),
+                  subtitle: const Text(
+                    "When a reminder's Done button takes a streak to 3, 7, "
+                    '14, 30 days and beyond',
+                  ),
+                  value: checkInAvailable && encouragement.milestoneAlerts,
+                  onChanged: checkInAvailable
+                      ? (enabled) => ref
+                          .read(encouragementSettingsProvider.notifier)
+                          .setMilestoneAlerts(enabled)
+                      : null,
+                ),
+                SwitchListTile.adaptive(
+                  secondary: const Icon(Icons.waving_hand_outlined),
+                  title: const Text('Comeback reminder'),
+                  subtitle: const Text(
+                    "One nudge if you haven't opened StreakFlow for 3 days",
+                  ),
+                  value: checkInAvailable && encouragement.comebackReminder,
+                  onChanged: checkInAvailable
+                      ? (enabled) => ref
+                          .read(encouragementSettingsProvider.notifier)
+                          .setComebackReminder(enabled)
+                      : null,
+                ),
+              ],
+            ),
+          ),
+
           const SizedBox(height: 24),
 
           _buildSectionTitle(
@@ -215,7 +255,10 @@ class NotificationSettingsPage extends ConsumerWidget {
                           'you about habits that have reminders '
                           'enabled. The evening check-in lists those '
                           "still not done that day, and doesn't "
-                          'appear when everything is done.',
+                          'appear when everything is done. Milestone '
+                          'alerts and the comeback reminder use the '
+                          '"Milestones & encouragement" channel, which '
+                          'you can mute in system settings.',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium,

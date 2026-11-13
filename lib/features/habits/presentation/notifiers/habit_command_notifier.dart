@@ -2,13 +2,18 @@ import 'package:streak_calculator_flutter/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/shared_preferences_provider.dart';
 import '../../../calendar/presentation/providers/calendar_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../milestones/domain/streak_milestones.dart';
+import '../../../milestones/presentation/milestone_providers.dart';
 import '../../../notifications/presentation/providers/evening_check_in_provider.dart';
+import '../../../sharing/domain/share_moment.dart';
 import '../../../statistics/presentation/provider/statistics_provider.dart';
 
 import '../../domain/enums/habit_frequency.dart';
 import '../../domain/models/create_habit_request.dart';
+import '../../domain/models/habit.dart';
 import '../../domain/models/habit_category.dart';
 import '../../domain/models/update_habit_request.dart';
 
@@ -21,6 +26,7 @@ import '../../domain/usecases/uncomplete_habit_usecase.dart';
 import '../../domain/usecases/update_habit_usecase.dart';
 
 import '../provider/filtered_habits_provider.dart';
+import '../providers/habit_repository_provider.dart';
 import '../providers/habit_usecase_provider.dart';
 
 class HabitCommandNotifier extends AsyncNotifier<void> {
@@ -189,6 +195,9 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         'Calling CompleteHabitUseCase...',
       );
 
+      final repository = ref.read(habitRepositoryProvider);
+      final before = await repository.getById(habitId);
+
       await _completeHabit(
         habitId,
         durationMinutes:
@@ -203,6 +212,8 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
       AppLogger.log(
         'CompleteHabitUseCase SUCCESS',
       );
+
+      await _celebrateMilestone(before);
     } catch (e, stack) {
       AppLogger.log(
         '========================================',
@@ -226,6 +237,32 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
         e,
         stack,
       );
+    }
+  }
+
+  /// Queues a celebration when this completion took the habit's streak
+  /// to a milestone (3, 7, 14, 30 ... days). Never throws.
+  Future<void> _celebrateMilestone(Habit? before) async {
+    if (before == null) return;
+    try {
+      final after = await ref.read(habitRepositoryProvider).getById(before.id);
+      final preferences = ref.read(sharedPreferencesProvider);
+      if (after == null || preferences == null) return;
+
+      final days = await MilestoneTracker.record(
+        preferences,
+        habitId: after.id,
+        previous: before.currentStreak,
+        current: after.currentStreak,
+        now: DateTime.now(),
+      );
+      if (days == null) return;
+
+      ref.read(celebrationQueueProvider.notifier).add(
+            ShareMoment.streak(habitTitle: after.title, days: days),
+          );
+    } catch (error) {
+      AppLogger.log('Milestone check failed: $error');
     }
   }
 
@@ -369,8 +406,10 @@ class HabitCommandNotifier extends AsyncNotifier<void> {
   /// reminder's Done button completed a habit in the background), and
   /// brings the evening check-in up to date (it lists pending habits).
   void refreshViews() {
-    // Fire-and-forget; never throws.
+    // Fire-and-forget; never throw.
     ref.read(syncEveningCheckInsProvider)();
+    // The first habit added (or the last deleted) turns it on or off.
+    ref.read(syncComebackReminderProvider)();
 
     AppLogger.log(
       'Refreshing dependent providers...',
