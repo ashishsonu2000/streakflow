@@ -7,6 +7,80 @@ Google refused production access on 12 Oct 2026 because testers were not
 engaged, so testers must **use** the app, not just keep it installed. Never
 tell testers that installing alone is enough.
 
+## Build 28 update: milestones and sharing (WhatsApp / text / DM)
+
+For build 28 (1.0.0+28). Send once it's live in Closed testing. Testers
+are already on the opt-in list, so the Play link in shared posts works for
+them; friends who aren't testers will see "item not found" until
+production access is approved, which is why the message doesn't ask them
+to share with others yet.
+
+```
+Hi! A new StreakFlow update is out 🎉
+
+Your streaks now get celebrated. When a habit reaches 3, 7, 14, 30 days
+(and beyond), StreakFlow shows a milestone card you can share as an
+image. Newly unlocked achievements get one too. Ticking off a habit from
+a reminder's Done button counts as well: you'll get a "🔥 3-day streak!"
+notification, and the card waits for you in the app.
+
+You can also share any streak from a habit's details (the share icon at
+the top) and any unlocked achievement (Settings → Achievements).
+
+And if you haven't opened the app for 3 days, you'll get one gentle
+reminder. Don't want it? Settings → Notifications → Comeback reminder.
+
+To try it:
+1. Update StreakFlow in the Play Store (version 1.0.0 (28)).
+2. Tick off your habits as usual. The next time one reaches 3, 7 or
+   14 days, you'll see the card.
+3. Can't wait? Open any habit, tap the share icon at the top and
+   send the card to yourself (or save it) to see how it looks.
+
+How does the card look on your phone? Did the share work in the app you
+tried (WhatsApp, Instagram…)? Tell me in the Play Store feedback box on
+StreakFlow's page, or in the app: Settings → Send feedback. Even one line
+helps. Thank you!
+```
+
+## Build 28 update for Testers Community (paid testing service)
+
+Send through their usual contact channel. Same rule as before: honest
+feedback through Play's private feedback box, never scripted text.
+
+```
+Hi Testers Community team,
+
+Build 28 of StreakFlow (com.codesapience.streakflow, version 1.0.0 (28))
+is now live in Closed testing. Since build 26 we added:
+• Build 27: an evening check-in notification when a habit with a
+  reminder is still pending, and a fix so a reminder's Done button works
+  every time
+• Build 28: milestone celebrations (3, 7, 14, 30+ day streaks) and
+  achievement cards that can be shared as an image; share buttons on
+  Habit Details and unlocked achievements; a single comeback reminder
+  after 3 days without opening the app (switches in Settings →
+  Notifications)
+
+Could your testers please:
+1. Update StreakFlow from the Play Store to version 1.0.0 (28).
+2. Open a habit with a streak, tap the share icon at the top, and share
+   the card to any app (or save it). Unlocked achievements in Settings →
+   Achievements have a share button too.
+3. Keep ticking off habits daily; when a streak reaches 3 days, check
+   the milestone card appears.
+4. Leave private feedback through Google Play: open StreakFlow's Play
+   Store page on the phone, scroll to the tester feedback section
+   ("Send private feedback to the developer"), and write what they
+   found.
+
+Honest feedback in each tester's own words is what helps most: what
+worked, what didn't, how the shared image looked, and their device model
+if something went wrong. Please don't use template or copied text.
+
+Thank you!
+```
+
 ## Build 26 update: Done button (WhatsApp / text / DM)
 
 For build 26 (1.0.0+26), live in Closed testing 9 Nov 2026.
