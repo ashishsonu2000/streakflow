@@ -19,6 +19,7 @@ import '../../../shell/presentation/widgets/shell_tab_banner_ad.dart';
 import '../../calendar/presentation/providers/calendar_provider.dart';
 import '../../habits/presentation/providers/habit_command_provider.dart';
 import '../../../core/storage/shared_preferences_provider.dart';
+import '../../milestones/presentation/celebration_host.dart';
 import '../../settings/domain/services/rate_app_service.dart';
 import '../../settings/presentation/widgets/feedback_prompt_card.dart';
 import '../presentation/providers/dashboard_tips_provider.dart';
@@ -94,7 +95,9 @@ class _DashboardBodyState
           streak: newStreak,
         )) {
       Future.delayed(const Duration(milliseconds: 1500), () {
-        if (mounted) {
+        // Not on top of a milestone celebration: the prompt stays
+        // unused and comes back when the streak next goes up.
+        if (mounted && !CelebrationHost.busy) {
           RateAppService().promptForMilestone(prefs);
         }
       });

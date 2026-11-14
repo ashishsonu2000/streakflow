@@ -2,12 +2,15 @@ import 'package:streak_calculator_flutter/core/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/storage/shared_preferences_provider.dart';
+import 'features/habits/presentation/providers/habit_command_provider.dart';
+import 'features/notifications/domain/services/reminder_actions.dart';
 import 'features/notifications/presentation/providers/notification_service_provider.dart';
 
 Future<void> main() async {
@@ -41,6 +44,8 @@ Future<void> main() async {
     ],
   );
 
+  await _watchReminderActions(container, preferences);
+
   try {
     // ------------------------------------------------------------
     // Notification Service
@@ -51,7 +56,10 @@ Future<void> main() async {
 
     AppLogger.log('NotificationService obtained');
 
-    await notificationService.initialize();
+    await notificationService.initialize(
+      onNotificationResponse: (response) =>
+          _onNotificationResponse(container, response),
+    );
 
     AppLogger.log('NotificationService.initialize() completed');
 
@@ -99,4 +107,41 @@ Future<void> main() async {
       ),
     );
   }
+}
+/// A reminder's Done / +1 button tapped while the app's UI handles it
+/// (iOS, or the app is running): complete through the app so its
+/// screens update at once.
+Future<void> _onNotificationResponse(
+  ProviderContainer container,
+  NotificationResponse response,
+) async {
+  final habitId = ReminderActions.habitIdFor(response);
+  if (habitId == null) return;
+
+  await container
+      .read(habitCommandNotifierProvider.notifier)
+      .completeHabit(habitId);
+}
+
+/// Done / +1 taps handled in the background write straight to the
+/// database and leave a flag; reload the screens when the app is shown
+/// again.
+Future<void> _watchReminderActions(
+  ProviderContainer container,
+  SharedPreferences? preferences,
+) async {
+  if (preferences == null) return;
+
+  // A cold start loads fresh data anyway: just clear any old flag.
+  await ReminderActions.takePendingRefresh(preferences);
+
+  // Registers itself with the binding and lives as long as the app.
+  AppLifecycleListener(
+    onResume: () async {
+      if (await ReminderActions.takePendingRefresh(preferences)) {
+        AppLogger.log('Reminder action completed a habit: refreshing');
+        container.read(habitCommandNotifierProvider.notifier).refreshViews();
+      }
+    },
+  );
 }

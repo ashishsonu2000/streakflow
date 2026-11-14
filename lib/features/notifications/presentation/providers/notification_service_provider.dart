@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../habits/presentation/providers/habit_repository_provider.dart';
 import '../../domain/services/notification_service.dart';
+import 'evening_check_in_provider.dart';
 import 'notification_usecase_provider.dart';
 import 'reminder_entitlement_sync.dart';
 
@@ -73,6 +74,8 @@ class NotificationNotifier
     for (final habit in habits.where(hasReminder)) {
       await schedule(habit);
     }
+
+    await ref.read(syncEveningCheckInsProvider)();
   }
 
   /// Enables or disables habit notifications.

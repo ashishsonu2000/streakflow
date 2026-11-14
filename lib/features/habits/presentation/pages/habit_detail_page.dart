@@ -7,6 +7,8 @@ import '../../../../shared/ui/layouts/responsive_layout.dart';
 
 import '../../domain/models/habit.dart';
 import '../../domain/models/habit_schedule_status.dart';
+import '../../../sharing/domain/share_moment.dart';
+import '../../../sharing/presentation/share_moment_dialog.dart';
 
 import '../provider/habit_logs_provider.dart';
 import '../provider/habit_providers.dart';
@@ -103,6 +105,20 @@ class HabitDetailPage extends ConsumerWidget {
             title: const Text(
               'Habit Details',
             ),
+            actions: [
+              if (habit.currentStreak > 0)
+                IconButton(
+                  tooltip: 'Share streak',
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => showShareMomentDialog(
+                    context,
+                    ShareMoment.streak(
+                      habitTitle: habit.title,
+                      days: habit.currentStreak,
+                    ),
+                  ),
+                ),
+            ],
           ),
 
           // =======================================================

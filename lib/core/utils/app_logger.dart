@@ -13,4 +13,11 @@ class AppLogger {
       debugPrint(message);
     }
   }
+
+  /// Also prints in release builds (visible in `adb logcat`). For rare,
+  /// low-volume events that can't be debugged any other way, such as
+  /// work done in a background isolate. Never log personal data here.
+  static void always(String message) {
+    debugPrint(message);
+  }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/entitlements/premium_feature.dart';
 import '../../../premium/presentation/premium_gate.dart';
+import '../../../sharing/domain/share_moment.dart';
+import '../../../sharing/presentation/share_moment_dialog.dart';
 import '../../domain/models/achievement.dart';
 
 class AchievementCard extends ConsumerWidget {
@@ -12,6 +14,11 @@ class AchievementCard extends ConsumerWidget {
   });
 
   final Achievement achievement;
+
+  void _share(BuildContext context) => showShareMomentDialog(
+        context,
+        ShareMoment.achievement(achievement),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +30,9 @@ class AchievementCard extends ConsumerWidget {
                   ref,
                   PremiumFeature.advancedAchievements,
                 )
-            : null,
+            : achievement.unlocked
+                ? () => _share(context)
+                : null,
         leading: CircleAvatar(
           child: Icon(
             achievement.icon,
@@ -66,10 +75,10 @@ class AchievementCard extends ConsumerWidget {
                 ),
               )
             : achievement.unlocked
-                ? const Icon(
-                    Icons.check_circle_rounded,
-                    color: Colors.green,
-                    semanticLabel: 'Unlocked',
+                ? IconButton(
+                    onPressed: () => _share(context),
+                    tooltip: 'Share',
+                    icon: const Icon(Icons.share_outlined),
                   )
                 : const Icon(
                     Icons.lock_outline_rounded,

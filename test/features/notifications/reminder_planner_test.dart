@@ -48,6 +48,7 @@ class _RecordingService implements NotificationService {
     required String habitId,
     required String habitTitle,
     required List<ReminderEntry> entries,
+    int targetPerDay = 1,
   }) async {
     this.entries = entries;
   }

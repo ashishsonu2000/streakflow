@@ -227,6 +227,8 @@ Build 15 is the build live on Closed testing (confirmed 3 Nov 2026).
 
 | Date | Tester | Channel (Play / email / chat) | Feedback | Action | Build |
 |---|---|---|---|---|---|
+| 16 Oct 2026 | S.Y. (Galaxy A37, build 14) | Play private feedback, 5★ | Count each glass of water toward a daily goal of 8 and see progress | Daily targets count each step (+1 · 3/8); replied in Play 24 Oct | 15 |
+| 24 Oct 2026 | P.R.S. (OnePlus Nord 5, build 14) | Play private feedback, 5★ | A "Done" button in the reminder notification; an evening reminder only if the habit is still pending | Replied in Play 9 Nov ("planned for the next update"); Done / +1 button on reminders added | 26 (Done button), 27 (evening check-in) |
 | 3 Nov 2026 | Testers Community (paid testing service) | PDF report | No way to rate the app | "Rate StreakFlow" in Settings → About (opens the Play listing); one-time in-app review prompt after a 7-day streak | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | No walkthrough for new users | The 6-step onboarding already existed; added 5 first-use tips on the dashboard (Next tip / Got it / close) | 25 |
 | 3 Nov 2026 | Testers Community | PDF report | Store description too short, few keywords | Rewrite the Play description with keywords and bullet points | listing |
@@ -271,7 +273,123 @@ Keep the feedback coming: Settings → Send feedback
 </en-US>
 ```
 
-## 10. Re-application answers (draft, 3 Nov 2026)
+## 9b. Build 26 (1.0.0+26, 9 Nov 2026)
+
+Responds to Play private feedback from P.R.S. (24 Oct, §8): a "Done"
+button right in the reminder notification. The second half of that
+request (an evening reminder only when a habit is still pending) is not
+in this build.
+
+| Change | File |
+|---|---|
+| Reminder notifications get a **Done** button (**+1** for habits with a daily target). It completes the habit (or records one step) without opening the app and dismisses the notification. Android background handler + iOS notification categories | `lib/features/notifications/domain/services/reminder_actions.dart`, `.../notification_service.dart`, `.../schedule_habit_reminder_usecase.dart` |
+| `ActionBroadcastReceiver` registered (needed for notification buttons) | `android/app/src/main/AndroidManifest.xml` |
+| After a background Done, the app reloads its screens when next shown (`reminder_action_pending_refresh` flag + `AppLifecycleListener`); taps the UI receives directly go through `HabitCommandNotifier` | `lib/main.dart`, `.../habit_command_notifier.dart` (`refreshViews()`) |
+| **Bug fix:** editing a habit reset today's step progress (e.g. 3/8 → 0/8), because `UpdateHabitUseCase` rebuilt the habit without `progressDate`/`progressCount`; it now keeps them | `lib/features/habits/domain/usecases/update_habit_usecase.dart` |
+| Tests (payload parsing, action filter, refresh flag, edit keeps progress) | `test/features/notifications/reminder_actions_test.dart`, `test/features/habits/reminder_lifecycle_test.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 617 pass.
+Bundle: `StreakCalculator/releases/streakflow-1.0.0+26.aab`.
+
+**Uploaded and live on Closed testing 9 Nov 2026.** Next: give testers a
+few days with the Done button, then re-apply for production (§10 has no
+**[check]** spots left).
+
+Device test (9 Nov 2026, Pixel_API_35, release APK over existing data,
+"Drink water" 8/day): reminder shows **+1**; tapping it with the app in
+the background → 0/8 to 1/8, screen refreshed on return; +1 in the app →
+1/8, edit the reminder time → still 1/8 (fix), kill the process, +1 from
+the notification with no app process running → **2/8** after reopening.
+Notification dismissed each time; no crash. Not tested: iOS, and a habit
+with no daily target ("Done" label; same code path).
+
+Release notes (Play, under 500 characters):
+
+```
+<en-US>
+What's new, based on tester feedback:
+• Reminders now have a Done button: tick off a habit right from the notification without opening the app. For daily targets like 8 glasses of water, it adds +1
+• Fixed: editing a habit no longer resets today's progress on daily targets
+Thanks for the feedback, keep it coming: Settings → Send feedback
+</en-US>
+```
+
+## 9c. Build 27 (1.0.0+27, 11 Nov 2026)
+
+Second half of P.R.S.'s Play private feedback (24 Oct, §8): an evening
+reminder only when a habit is still pending.
+
+| Change | File |
+|---|---|
+| **Evening check-in**: one notification in the evening (default 8:00 PM), only when a habit with a reminder is still not done that day. One habit pending: its name and a Done / +1 button; several: "3 habits still pending" with their names. Nothing pending: no notification | `lib/features/notifications/domain/services/evening_check_in.dart` |
+| A notification can't decide at fire time, so one-off check-ins are kept scheduled for the next 7 days (at most 7 alarms) and redone after every habit change, at startup, on resume, and after a reminder's Done / +1 tap in the background | `.../notification_service.dart` (`scheduleEveningCheckIns`, `cancelEveningCheckIns`, `initializeInBackground`), `.../reminder_actions.dart`, `.../habit_command_notifier.dart` (`refreshViews()`), `lib/shell/presentation/pages/main_shell.dart` |
+| Only habits whose own reminder comes before the check-in time are listed; follows each habit's schedule (weekdays, start/end dates) | `evening_check_in.dart` (`EveningCheckInPlanner`) |
+| Settings → Notifications: "Evening check-in" switch (on by default) and "Check-in time"; off with the Habit Reminders switch | `.../notification_settings_page.dart`, `.../evening_check_in_provider.dart` |
+| Tests: planner rules, text, payloads, settings | `test/features/notifications/evening_check_in_test.dart` |
+| **Fix (bug in build 26):** only the first Done / +1 tap after the app started worked. The background isolate lives on between taps and opened a new Isar instance each time; the second `Isar.open` threw "Instance has already been opened", so the habit wasn't completed. Now one database per isolate | `.../reminder_actions.dart` (`_backgroundDatabase`) |
+| **Fix (bug in build 26):** reminders scheduled before build 26 never showed the Done button (Android keeps the details a repeating reminder was scheduled with). `reminderScheduleVersion` 3 → 4 reschedules every reminder once | `.../reminder_entitlement_sync.dart` |
+| Background Done / +1 taps log to `adb logcat` in release builds too (`[ReminderAction] ...`, habit ids only), via the new `AppLogger.always` | `lib/core/utils/app_logger.dart`, `reminder_actions.dart`, `evening_check_in.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 635 pass.
+
+**Device test (emulator, release build, 12 Nov 2026):**
+
+| Check | Result |
+|---|---|
+| 4 / 2 / 1 habits pending: "4 habits still pending", "2 habits still pending" with names, single habit with Done | Pass |
+| Single daily-target habit: "Drink water / Still pending today (7/8). Tap +1 to log one." with +1 | Pass |
+| Done on a check-in, app in background: habit completed, notification dismissed | Pass |
+| Habit with a later reminder (or not due today) left out; check-in stays while any covered habit is pending | Pass |
+| After installing build 27, old reminders (Read, Morning walk) fire with the Done button | Pass |
+| Two +1 taps in one process: build 27 before the fix logged `IsarError: Instance has already been opened`, `completed=false`; after the fix both `completed=true`, check-ins resynced (`planned after sync: 6`, none left tonight) | Pass after fix |
+| iOS | Not tested |
+
+**Release notes (en-US, ≤500 chars):**
+New: evening check-in. If a habit with a reminder is still pending in the evening, StreakFlow sends one gentle nudge (8:00 PM by default; change or turn it off in Settings → Notifications). With one habit left, tap Done or +1 right in the notification.
+Fixed: the Done button now appears on all existing reminders, and works every time, not just the first time after opening the app.
+
+## 9d. Build 28 (1.0.0+28, 13 Nov 2026)
+
+Retention and sharing: celebrate milestones, let people share them, and
+nudge users who drift away.
+
+| Change | File |
+|---|---|
+| **Milestone celebration**: a completion that takes a habit's streak to 3, 7, 14, 21, 30, 50, 100, 150, 200, 365, 500, 730 or 1000 days shows a "Milestone reached!" card with Share. Same-day undo/redo doesn't celebrate twice; several at once become one card (achievement first, else the longest streak) | `lib/features/milestones/domain/streak_milestones.dart`, `.../milestones/presentation/celebration_host.dart`, `.../habit_command_notifier.dart` |
+| **Background milestones**: a reminder's Done / +1 that reaches a milestone posts "🔥 N-day streak!" on the new "Milestones & encouragement" channel and queues the celebration for the next app open | `.../reminder_actions.dart`, `.../notification_service.dart` (`showMilestone`), `.../reminder_schedule.dart` |
+| **Achievement unlocked** card for newly unlocked achievements. Achievements already unlocked before the update are recorded silently, not celebrated | `.../milestones/domain/achievement_celebrations.dart` |
+| **Comeback reminder**: one notification at 7 PM if the app hasn't been opened for 3 days ("Your streaks are waiting"); pushed back on every open; only with at least one habit | `.../milestones/domain/comeback_reminder.dart`, `notification_service.dart`, `lib/shell/presentation/pages/main_shell.dart` |
+| Settings → Notifications: "Milestone alerts" and "Comeback reminder" switches (on by default; off with Habit Reminders) | `.../notification_settings_page.dart`, `.../milestones/presentation/milestone_providers.dart` |
+| **Sharing**: a square image card (streak or achievement, StreakFlow branding) plus text with the Play link, through the system share sheet; text only if the image fails. From every celebration, Habit Details (share icon when the streak > 0) and each unlocked achievement (share icon replaces the check mark). Free for everyone | `lib/features/sharing/`, `.../habit_detail_page.dart`, `.../achievement_card.dart` |
+| The 7-day rating prompt waits while a celebration is on screen | `lib/features/dashboard/widgets/dashboard_body.dart` |
+| The "🔥 N-day streak!" notification is cleared from the shade when the app shows the celebration (Android: milestones channel minus the comeback reminder; iOS: by payload) | `notification_service.dart` (`clearMilestoneNotifications`), `celebration_host.dart` |
+| Tests: milestone detection, same-day dedupe, background queue, achievement seeding, comeback timing, share text, dialog on a small phone with a long name, opaque image corners, which notifications are cleared | `test/features/milestones/`, `test/features/sharing/`, `achievement_card_test.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 659 pass.
+
+**Device test (emulator, release build, 13 Nov 2026):**
+
+| Check | Result |
+|---|---|
+| Update over build 27 data: no celebration for achievements already unlocked | Pass |
+| In-app Complete, Morning walk 2 → 3 days: "Milestone reached!" card | Pass |
+| Share: share sheet with the card image and the text + Play link | Pass |
+| Done on a reminder, app in background, Sleep by 11 PM 2 → 3 days: log `[ReminderAction] milestone: 3 days`, "🔥 3-day streak!" notification; celebration on next open | Pass |
+| Comeback alarm scheduled for 3 days later at 19:00; switch off cancels it, on reschedules; with the clock moved to 16 Nov it fired "Your streaks are waiting" | Pass |
+| Share from Habit Details and from an unlocked achievement | Pass |
+| Shared PNG had transparent rounded corners (chat apps show them black). Fixed: the card is captured square, only the preview is rounded; covered by a test | Pass after fix |
+| iOS; posting into WhatsApp / Instagram | Not tested |
+
+Notes:
+- The Play link in shared text only works for non-testers once production
+  access is approved; until then they see "item not found".
+- A reminder's +1 logs one and dismisses the notification (as in build 27),
+  so a multi-count habit can't be finished from one reminder.
+
+**Release notes (en-US, ≤500 chars, 309):**
+New: celebrate streak milestones (3, 7, 30 days and more) and achievements, and share them with friends as an image. Share any streak from Habit Details or any unlocked achievement. A gentle nudge if you haven't opened StreakFlow for 3 days. Turn milestone alerts or the nudge off in Settings → Notifications.
+
+## 10. Re-application answers (draft 3 Nov, checked against Play Console 9 Nov 2026)
 
 Written from §8, §9 and the build history, not from the Testers Community
 template (that template claims a new walkthrough and other changes we
@@ -286,7 +404,8 @@ first application was rejected for low engagement, I rewrote the
 invitation to ask testers to use the app daily and send feedback, and
 added testers from Testers Community, a paid testing service, so that
 testers on different devices would use the app and report problems.
-**[check]** testers are opted in today.
+More than 12 testers are opted in today, and 13 devices were active in
+the last 28 days.
 
 **2. How easy was it to recruit testers?**
 Neither easy nor difficult. Getting people to opt in was easy; getting
@@ -298,8 +417,9 @@ Testers created habits, ticked them off, and used the calendar,
 statistics, reminders and achievements. Build 15 added an in-app feedback
 card and a Send feedback option, and Testers Community tested the app on
 several devices and Android versions and sent a written report.
-**[check: active users / sessions from Play Console statistics, and
-anything testers said through Play private feedback or the app]**
+Play Console shows 13 monthly active devices (up 44% on the previous
+period), and testers sent 5-star private feedback through Google Play
+with feature requests, which I answered there.
 
 **4. Provide a summary of the feedback you received and how you collected it.**
 Feedback came from the Testers Community report, Google Play private
@@ -307,11 +427,14 @@ feedback, the in-app Send feedback email, messages from testers I know,
 and my own daily use of the release build. The report found no crashes or
 bugs on their devices, and asked for: an easy way to rate the app, more
 guidance for new users, a longer store description with clearer feature
-lists, and screenshots that show the features. My own testing found that
-daily targets (like 8 glasses of water) couldn't be counted step by step,
-the calendar's completion rate counted future days, the keyboard reopened
-unexpectedly in the habit form, and the status bar was hard to read on
-light screens. **[add 1–2 real tester comments if any arrive]**
+lists, and screenshots that show the features. Through Play private
+feedback, one tester asked to count each glass of water toward a daily
+goal of 8; build 15 added daily targets that count each step (+1 · 3/8).
+Another asked for a "Done" button in reminder notifications and an
+evening reminder only when a habit is still pending; build 26 added the
+Done button (+1 for daily targets), and build 27 the evening reminder. My own testing found that the calendar's completion
+rate counted future days, the keyboard reopened unexpectedly in the habit
+form, and the status bar was hard to read on light screens.
 
 **5. Who is the intended audience for your app?**
 Adults and teenagers (13+) who want to build daily or weekly habits, such
@@ -342,25 +465,29 @@ insights, reports, themes and more reminders per habit.
   6-step setup after testers asked for more guidance; the calendar's
   completion rate counts only days so far; the Add Habit button moves
   aside while scrolling.
+- Build 26: a Done button on reminder notifications (+1 for daily
+  targets) that ticks off the habit without opening the app, asked for
+  in Google Play private feedback; editing a habit no longer resets
+  today's progress on daily targets.
 - Store listing: a longer description with feature lists and the words
   people search for (habit tracker, daily routine, water, exercise,
   reminders), and new screenshots with captions for each main feature.
 
 **9. How did you decide that your app is ready for production?**
 Testers and the Testers Community report found no crashes, and Android
-vitals show no crashes or ANRs on the latest build **[check]**. Every
-release passes 609 automated tests and a manual launch test of the
+vitals show no user-perceived crashes or ANRs in the last 28 days. Every
+release passes 617 automated tests and a manual launch test of the
 release build on an emulator before upload. Premium purchase, restore and
 cancel were tested end to end with Google Play license testing. The
-changes testers asked for are in build 25, which testers used for
-**[n]** days before this application.
+changes testers asked for are in builds 25 and 26 (build 25 live since
+5 Nov 2026, build 26 live since 9 Nov 2026).
 
 **10. What did you do differently this time?**
 The first time, my invitation told testers that installing was enough, so
 they didn't use the app, and there was no way to send feedback from the
 app. This time I asked testers to use the app every day, added in-app
 feedback, brought in a paid testing service for broader device coverage,
-logged every piece of feedback, and shipped two updates (builds 15 and 25)
+logged every piece of feedback, and shipped updates (builds 15, 25 and 26)
 whose release notes name the changes testers asked for.
 
 ### Screenshot captions (for the new Play screenshots)
@@ -375,3 +502,26 @@ captures with the demo habits.
 4. Track your progress: streaks, completion and XP for every habit
 5. Earn achievements: XP, levels and milestones keep you going
 6. Never forget a habit: reminders at the time you choose
+
+## 11. Second application submitted (11 Nov 2026, 2:14 PM)
+
+Applied from the Play Console dashboard. Status: "We have your application
+for production access ... usually takes 7 days or less." Google will email
+the account owner. Each box has a 300-character limit, so §10 was
+shortened. Exact text sent:
+
+| Question | Answer sent |
+|---|---|
+| How did you recruit users? | Friends, family and colleagues, invited by WhatsApp and email with the opt-in link. After the first rejection I asked testers to use the app daily and send feedback, and added Testers Community, a paid testing service, for more devices. 12+ testers opted in; 13 devices active in the last 28 days. |
+| How easy was it to recruit? | Neither difficult or easy |
+| Engagement | Testers created habits, ticked them off daily and used daily targets, the calendar, statistics, reminders and achievements. Play Console shows 13 monthly active devices (up 44%). Testers sent private feedback on Google Play with feature requests, and Testers Community tested on several devices. |
+| Feedback summary | Collected via Google Play private feedback, in-app Send feedback, a Testers Community report and tester messages. Requests: count each glass of water (daily targets, build 15), a Done button on reminders (build 26), a way to rate the app and tips for new users (build 25). No crashes found. |
+| Intended audience | (unchanged from the first application) StreakFlow is for teens (13+) and adults who want to build daily or weekly habits, like fitness, study, health, finance or mindfulness. They can track streaks and progress offline without creating an account. It isn't designed for children under 13. |
+| Value to users | StreakFlow tracks habits with streaks that follow each habit's schedule, so off days never break a streak. Daily targets count each step (8 glasses of water) and reminders have a Done button. Calendar, stats and achievements; works offline, no account; free for up to 20 habits, optional Premium. |
+| Installs in first year | 0 - 10K |
+| Changes from the closed test | From tester feedback: daily targets that count each step and in-app Send feedback (build 15); Rate StreakFlow, a review prompt and first-use tips (build 25); a Done button on reminders and a fix so editing keeps today's progress (build 26); a longer store description and captioned screenshots. |
+| Why ready for production | No crashes found by testers or the Testers Community report; Android vitals show no crashes or ANRs in 28 days. Every release passes 617 automated tests and a manual test of the release build. Premium purchase, restore and cancel tested with license testers. Tester requests shipped in builds 25-26. |
+| What did you do differently? | Last time I told testers installing was enough, so few used the app, and there was no in-app feedback. This time I asked testers to use it daily, added in-app feedback, added a paid testing service for more devices, logged all feedback, and shipped builds 15, 25 and 26 with what testers asked for. |
+
+While waiting: keep testers active on Closed testing, answer any new Play
+private feedback, and don't change the testing tracks.

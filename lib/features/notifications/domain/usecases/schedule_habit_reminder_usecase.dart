@@ -74,6 +74,7 @@ class ScheduleHabitReminderUseCase {
         habitId: habit.id,
         habitTitle: habit.title,
         entries: entries,
+        targetPerDay: habit.targetPerDay,
       );
 
       AppLogger.log(

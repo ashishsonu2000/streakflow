@@ -9,6 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../milestones/domain/comeback_reminder.dart';
+import 'evening_check_in.dart';
+import 'reminder_actions.dart';
 import 'reminder_schedule.dart';
 
 class NotificationService {
@@ -33,6 +36,28 @@ class NotificationService {
     final preferences = await SharedPreferences.getInstance();
     return preferences.getBool(remindersEnabledKey) ?? true;
   }
+
+  /// iOS categories that attach the Done / +1 button.
+  static final List<DarwinNotificationCategory> _darwinCategories = [
+    DarwinNotificationCategory(
+      ReminderActions.iosDoneCategory,
+      actions: [
+        DarwinNotificationAction.plain(
+          ReminderActions.doneActionId,
+          ReminderActions.doneLabel,
+        ),
+      ],
+    ),
+    DarwinNotificationCategory(
+      ReminderActions.iosStepCategory,
+      actions: [
+        DarwinNotificationAction.plain(
+          ReminderActions.doneActionId,
+          ReminderActions.stepLabel,
+        ),
+      ],
+    ),
+  ];
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _notifications.resolvePlatformSpecificImplementation<
@@ -84,7 +109,12 @@ class NotificationService {
   // Initialize
   // =========================================================
 
-  Future<void> initialize() async {
+  /// [onNotificationResponse] handles taps the app's UI receives
+  /// (iOS buttons and taps while the app runs); Done / +1 taps that
+  /// arrive without the UI go to [onReminderActionInBackground].
+  Future<void> initialize({
+    DidReceiveNotificationResponseCallback? onNotificationResponse,
+  }) async {
     AppLogger.log('========================================');
     AppLogger.log('NOTIFICATION SERVICE INITIALIZE');
     AppLogger.log('========================================');
@@ -124,19 +154,23 @@ class NotificationService {
 
     // Permission is requested below (and from Settings → Notifications),
     // not by the plugin during initialize().
-    const darwinSettings = DarwinInitializationSettings(
+    final darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
+      notificationCategories: _darwinCategories,
     );
 
-    const settings = InitializationSettings(
+    final settings = InitializationSettings(
       android: androidSettings,
       iOS: darwinSettings,
     );
 
     await _notifications.initialize(
       settings,
+      onDidReceiveNotificationResponse: onNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          onReminderActionInBackground,
     );
 
     AppLogger.log(
@@ -149,6 +183,14 @@ class NotificationService {
         _channelName,
         description: _channelDescription,
         importance: Importance.high,
+      ),
+    );
+
+    await _android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _encouragementChannelId,
+        _encouragementChannelName,
+        description: _encouragementChannelDescription,
       ),
     );
 
@@ -269,6 +311,7 @@ class NotificationService {
     required String habitId,
     required String habitTitle,
     required List<ReminderEntry> entries,
+    int targetPerDay = 1,
   }) async {
     AppLogger.log(
       '========================================',
@@ -358,6 +401,7 @@ class NotificationService {
         habitId: habitId,
         habitTitle: habitTitle,
         entry: entry,
+        countsSteps: targetPerDay > 1,
       );
     }
 
@@ -376,6 +420,7 @@ class NotificationService {
     required String habitId,
     required String habitTitle,
     required ReminderEntry entry,
+    required bool countsSteps,
   }) async {
     final scheduledDate = tz.TZDateTime(
       tz.local,
@@ -396,7 +441,7 @@ class NotificationService {
       habitTitle,
       'Time to complete your habit.',
       scheduledDate,
-      _habitNotificationDetails(),
+      _habitNotificationDetails(withDoneAction: true, countsSteps: countsSteps),
       androidScheduleMode:
       AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: switch (entry.repeat) {
@@ -410,11 +455,198 @@ class NotificationService {
   }
 
   // =========================================================
+  // Evening Check-in
+  // =========================================================
+
+  /// Replaces the scheduled evening check-ins with [entries] (see
+  /// EveningCheckIn). An empty list just removes them.
+  Future<void> scheduleEveningCheckIns(
+    List<EveningCheckInEntry> entries,
+  ) async {
+    await cancelEveningCheckIns();
+
+    if (entries.isEmpty ||
+        !await isPermissionGranted() ||
+        !await remindersSwitchedOn()) {
+      AppLogger.log(
+        '[EveningCheckIn] Nothing scheduled '
+        '(${entries.length} planned, reminders off or none pending)',
+      );
+      return;
+    }
+
+    for (final entry in entries) {
+      final single = entry.single;
+
+      await _notifications.zonedSchedule(
+        entry.id,
+        entry.title,
+        entry.body,
+        tz.TZDateTime(
+          tz.local,
+          entry.at.year,
+          entry.at.month,
+          entry.at.day,
+          entry.at.hour,
+          entry.at.minute,
+        ),
+        _habitNotificationDetails(
+          withDoneAction: single != null,
+          countsSteps: (single?.targetPerDay ?? 1) > 1,
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: ReminderIds.eveningPayload(single?.id),
+      );
+    }
+
+    AppLogger.log(
+      '[EveningCheckIn] Scheduled ${entries.length}: $entries',
+    );
+  }
+
+  /// Cancels every scheduled evening check-in.
+  Future<void> cancelEveningCheckIns() async {
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.payload?.startsWith(ReminderIds.eveningPayloadPrefix) ??
+          false) {
+        await _notifications.cancel(request.id);
+      }
+    }
+  }
+
+  // =========================================================
+  // Milestones & encouragement
+  // =========================================================
+
+  /// Separate channel, so people can mute these and keep reminders.
+  static const String _encouragementChannelId = 'milestones';
+  static const String _encouragementChannelName = 'Milestones & encouragement';
+  static const String _encouragementChannelDescription =
+      'Streak milestones and a nudge after a few days away';
+
+  NotificationDetails get _encouragementDetails => const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _encouragementChannelId,
+          _encouragementChannelName,
+          channelDescription: _encouragementChannelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBanner: true,
+          presentList: true,
+        ),
+      );
+
+  /// "🔥 7-day streak!" after a reminder's Done button completed a
+  /// milestone (the app isn't open to celebrate it).
+  Future<void> showMilestone({
+    required String habitId,
+    required String habitTitle,
+    required int days,
+  }) async {
+    if (!await isPermissionGranted() || !await remindersSwitchedOn()) return;
+
+    await _notifications.show(
+      ReminderIds.milestone(habitId, days),
+      '🔥 $days-day streak!',
+      '$habitTitle: $days days in a row. Open StreakFlow to share it.',
+      _encouragementDetails,
+      payload: ReminderIds.milestonePayload,
+    );
+  }
+
+  /// Removes "🔥 N-day streak!" notifications from the shade once the app
+  /// has celebrated them (they only exist to bring the user to the
+  /// celebration). Never throws.
+  Future<void> clearMilestoneNotifications() async {
+    try {
+      final active = await _notifications.getActiveNotifications();
+      for (final notification in active) {
+        if (isMilestoneNotification(notification)) {
+          await _notifications.cancel(notification.id!);
+        }
+      }
+    } catch (error) {
+      AppLogger.log('[Notification] could not clear milestones: $error');
+    }
+  }
+
+  /// Whether [notification] is a milestone alert. Android doesn't report
+  /// payloads, so it's the encouragement channel minus the comeback
+  /// reminder; iOS reports the payload but no channel.
+  static bool isMilestoneNotification(ActiveNotification notification) {
+    final id = notification.id;
+    if (id == null) return false;
+    if (notification.payload == ReminderIds.milestonePayload) return true;
+    return notification.channelId == _encouragementChannelId &&
+        id != ReminderIds.comeback;
+  }
+
+  /// Replaces the comeback reminder (see ComebackReminder) with one at
+  /// [at].
+  Future<void> scheduleComebackReminder(DateTime at) async {
+    await cancelComebackReminder();
+    if (!await isPermissionGranted() || !await remindersSwitchedOn()) return;
+
+    await _notifications.zonedSchedule(
+      ReminderIds.comeback,
+      ComebackReminder.title,
+      ComebackReminder.body,
+      tz.TZDateTime(tz.local, at.year, at.month, at.day, at.hour, at.minute),
+      _encouragementDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: ReminderIds.comebackPayload,
+    );
+  }
+
+  Future<void> cancelComebackReminder() =>
+      _notifications.cancel(ReminderIds.comeback);
+
+  /// Minimal setup for scheduling from the background isolate that
+  /// handles Done / +1 taps: time zone and plugin, no permission
+  /// prompts (no UI there).
+  Future<void> initializeInBackground() async {
+    tz.initializeTimeZones();
+    try {
+      final deviceTimezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(deviceTimezone.identifier));
+    } catch (error) {
+      tz.setLocalLocation(tz.UTC);
+    }
+
+    await _notifications.initialize(
+      InitializationSettings(
+        android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+          notificationCategories: _darwinCategories,
+        ),
+      ),
+      onDidReceiveBackgroundNotificationResponse:
+          onReminderActionInBackground,
+    );
+  }
+
+  // =========================================================
   // Notification Details
   // =========================================================
 
-  NotificationDetails _habitNotificationDetails() {
-    return const NotificationDetails(
+  /// [withDoneAction] adds the Done button ("+1" when [countsSteps],
+  /// for habits with a daily target). The button completes the habit
+  /// without opening the app and dismisses the notification.
+  NotificationDetails _habitNotificationDetails({
+    bool withDoneAction = false,
+    bool countsSteps = false,
+  }) {
+    final label =
+        countsSteps ? ReminderActions.stepLabel : ReminderActions.doneLabel;
+
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
@@ -423,12 +655,26 @@ class NotificationService {
         priority: Priority.high,
         playSound: true,
         enableVibration: true,
+        actions: withDoneAction
+            ? [
+                AndroidNotificationAction(
+                  ReminderActions.doneActionId,
+                  label,
+                  cancelNotification: true,
+                ),
+              ]
+            : null,
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBanner: true,
         presentList: true,
         presentSound: true,
+        categoryIdentifier: !withDoneAction
+            ? null
+            : countsSteps
+                ? ReminderActions.iosStepCategory
+                : ReminderActions.iosDoneCategory,
       ),
     );
   }

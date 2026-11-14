@@ -76,6 +76,30 @@ abstract final class ReminderIds {
   /// all of a habit's notifications.
   static String payload(String habitId) => 'habit:$habitId';
 
+  /// The evening check-in for [day] (one per day, all habits).
+  static int evening(DateTime day) =>
+      _stable('evening#${day.year}-${day.month}-${day.day}');
+
+  /// Prefix of every evening check-in's payload, used to find and
+  /// cancel them. Habit reminders' payloads never start with it.
+  static const eveningPayloadPrefix = 'evening:';
+
+  /// Payload of an evening check-in; carries the habit id when the
+  /// check-in is about one habit (its Done / +1 button completes it).
+  static String eveningPayload([String? habitId]) =>
+      '$eveningPayloadPrefix${habitId ?? ''}';
+
+  /// "🔥 7-day streak!" for [habitId] reaching [days].
+  static int milestone(String habitId, int days) =>
+      _stable('milestone#$habitId#$days');
+
+  static const milestonePayload = 'milestone:';
+
+  /// The single comeback reminder.
+  static final int comeback = _stable('comeback');
+
+  static const comebackPayload = 'comeback:';
+
   static int _stable(String value) {
     var hash = 0x811c9dc5;
     for (final unit in value.codeUnits) {

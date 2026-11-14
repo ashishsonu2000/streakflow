@@ -38,7 +38,16 @@ void main() {
 
     expect(find.text('Unlocked'), findsOneWidget);
     expect(find.text('29/3'), findsNothing);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+  });
+
+  testWidgets('an unlocked achievement can be shared', (tester) async {
+    await _pump(tester, _streak3(current: 3));
+
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Share your achievement'), findsOneWidget);
+    expect(find.text('Getting Started'), findsWidgets);
   });
 
   testWidgets('a locked achievement shows its progress', (tester) async {
