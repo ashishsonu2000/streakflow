@@ -542,3 +542,13 @@ it was submitted (§11).
   `app-ads.txt`, and send testers the launch message
   (`TESTER_INVITATION.md`, "Launch").
 - Shared cards' Play link now works for everyone.
+
+**Production release notes (en-US, ≤500 chars, 467):**
+StreakFlow is here! Build habits that stick:
+• Daily and weekly habits with streaks that follow your schedule, so off days never break them
+• Daily targets: tap +1 for each glass of water, page or set
+• Reminders with a Done button, plus an evening check-in
+• Celebrate milestones and share your streak as an image
+• Calendar, statistics and achievements
+• Works offline, no account needed
+Free for up to 20 habits. Premium adds unlimited habits, insights and no ads.
