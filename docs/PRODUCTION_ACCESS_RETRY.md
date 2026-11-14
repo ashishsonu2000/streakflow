@@ -552,3 +552,67 @@ StreakFlow is here! Build habits that stick:
 • Calendar, statistics and achievements
 • Works offline, no account needed
 Free for up to 20 habits. Premium adds unlimited habits, insights and no ads.
+
+## 13. Build 29 plan (1.0.1+29)
+
+The first update after the production launch. Start it once build 28 is
+at 100% and Android vitals have been quiet for a few days. Version name
+1.0.1: build 28 is the public 1.0.0, so the first public update gets a new
+name, not just a new build number.
+
+### Priority 1: whatever the rollout finds
+
+Comes before everything below. While build 28 rolls out, check daily:
+Android vitals (crashes, ANRs), new reviews, Play private feedback and
+Send feedback emails. Log each item in §8; any crash or a broken core
+flow (adding, ticking off, reminders, Premium purchase) goes into build
+29 first, or into a quick 1.0.0+29 hotfix if it can't wait.
+
+### Priority 2: fixes known now
+
+| # | Change | Why | Where | Size |
+|---|---|---|---|---|
+| 1 | **Reminders follow time-zone changes.** Store the time zone the reminders were scheduled in; at startup and on resume, if it differs (or the clock moved by more than a day), reschedule all habit reminders, evening check-ins and the comeback reminder | Reminders are only rescheduled when a habit or Premium changes. Someone who travels keeps getting reminders at the old zone's time; seen on the emulator as reminders moved to the wrong days after clock changes | `reminder_entitlement_sync.dart`, `main_shell.dart`, `notification_service.dart` | M |
+| 2 | **+1 keeps the reminder until the target is reached.** After a +1 from a reminder or a single-habit check-in, update the same notification ("Drink water: 3/8 today", still with +1) instead of closing it; close it on the last step | `cancelNotification: true` closes it after one tap, so 8 glasses of water need 8 reminders | `notification_service.dart` (+1 action), `reminder_actions.dart` | M |
+
+Tests: time-zone change detection and the reschedule trigger; the +1
+notification text and when it closes. Device: change the emulator's time
+zone and check the next reminder time in `dumpsys alarm`; tap +1 several
+times on one reminder.
+
+### Priority 3: small growth items
+
+| # | Change | Why | Size |
+|---|---|---|---|
+| 3 | Add a referrer to the Play link in shared text (`&referrer=utm_source%3Dstreakflow%26utm_medium%3Dshare`) | Play Console's acquisition report then shows how many installs come from shared cards, which tells us whether sharing is worth more work | S |
+| 4 | Ask for a Play review once, right after the "Keep going" of the first 7-day (or longer) milestone celebration, instead of the separate 7-day prompt | A happy moment, and it replaces a prompt rather than adding one. Uses the existing in-app review flow, which Google rate-limits anyway | S |
+
+### Not in build 29
+
+- iOS: its own track (`docs/IOS_LAUNCH.md`); nothing iOS-specific in this
+  build beyond keeping shared code working.
+- New features beyond the above. Wait for real users' feedback first.
+- Ads changes. Let AdMob finish its readiness review (ADMOB_SETUP.md §13)
+  and gather a few weeks of data before tuning placements.
+
+### Non-code launch tasks (alongside build 29)
+
+- [ ] BillDesk KYC form (§7 item 9: it waited for the launch)
+- [ ] AdMob: link the store listing, check app-ads.txt is Verified
+  (ADMOB_SETUP.md §11–12)
+- [ ] Send the launch messages once the app is public (`TESTER_INVITATION.md`)
+- [ ] Reply to every review in the first weeks
+
+### Release checklist
+
+1. `pubspec.yaml`: `version: 1.0.1+29`.
+2. `flutter analyze` clean, `flutter test` all pass.
+3. Device test on the emulator: the table for items 1–2 (and 3–4 if
+   included), plus a quick pass of the build 28 checks (milestone card,
+   share, background Done).
+4. `flutter build appbundle --release --dart-define-from-file=config/ads/admob.production.json`
+   (production ads; check the real AdMob app ID is in the bundle), copy to
+   `../releases/streakflow-1.0.1+29.aab`.
+5. Docs: §14 for build 29 with changes, device test and release notes.
+6. Commit, push, merge to `main`, tag `v1.0.1+29`.
+7. Play Console: Production, staged rollout 20% → 100%.
