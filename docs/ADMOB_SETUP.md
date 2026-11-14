@@ -224,57 +224,139 @@ normally outside regulated regions.
 
 ## 11. app-ads.txt
 
-`app-ads.txt` lets buyers verify that your AdMob account is authorized to sell
-Streak Flow inventory.
+`app-ads.txt` is a public text file on your developer website that tells ad
+buyers your AdMob account is allowed to sell ads in Streak Flow. Without it
+AdMob still serves ads, but shows a warning and some buyers bid less or not
+at all, so earnings are lower.
 
-1. In Play Console → **Store presence → Store settings**, set the developer
-   **website** to `https://codesapience.com` (exact domain matters).
-2. AdMob → **Apps → View all apps → app-ads.txt** tab → **How to set up
-   app-ads.txt** → copy the line Google shows you. It has the form
-   `google.com, pub-<YOUR PUBLISHER ID>, DIRECT, <Google's certification ID>`.
-   **Copy it exactly from AdMob** — do not type it by hand; this repository
-   intentionally contains no publisher ID.
-3. Host it as plain text at the domain root:
-   **`https://codesapience.com/app-ads.txt`** (not in a subfolder; HTTP 200;
-   `text/plain`; no redirects to another domain).
-4. Verify: open the URL in a browser; then in AdMob → app-ads.txt tab click
-   **Check for updates**. Crawling can take 24 hours or more, and only works
-   once the app is linked to its **public** Play listing (step 12).
+How it's checked: AdMob reads the **developer website** from the app's
+Google Play listing, then fetches `/app-ads.txt` from the root of that
+domain. So it only works once the app is **public** on Play and **linked**
+in AdMob (section 12). Do sections 11–13 after the production release is
+live.
 
-Checklist (manual — the website is not managed from this repository):
+### Step 1: Check the developer website on Google Play
 
-- [ ] AdMob → Apps → app-ads.txt → copy the Google-provided line
-- [ ] Add it to `app-ads.txt` on the codesapience.com web server
-- [ ] Publish; `https://codesapience.com/app-ads.txt` returns HTTP 200 as text
-- [ ] Play Console developer website = `https://codesapience.com`
-- [ ] After the public Play launch + AdMob store linking: AdMob → Check for updates → status "Verified"
+Play Console → **Grow users → Store presence → Store settings → Store
+listing contact details → Website**.
+
+- It must be a domain you control and can upload files to the root of,
+  e.g. `https://codesapience.com`.
+- AdMob uses the exact host: `https://codesapience.com` and
+  `https://www.codesapience.com` are different. Use the one that actually
+  serves your site (the other may redirect to it; redirects within the same
+  domain are fine).
+- A sub-folder site doesn't work: `https://ashishsonu2000.github.io/streakflow/`
+  would make AdMob look at `https://ashishsonu2000.github.io/app-ads.txt`
+  (the domain root), not the `streakflow` folder.
+
+Changing the website here takes effect without a new app release.
+
+### Step 2: Copy your line from AdMob
+
+AdMob → **Apps → View all apps → app-ads.txt** tab → **How to set up
+app-ads.txt** → copy the line. It looks like:
+
+```
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+```
+
+- `pub-XXXXXXXXXXXXXXXX` is your publisher ID: the 16 digits after
+  `ca-app-pub-` in your AdMob app ID.
+- Copy the line from AdMob rather than typing it; this repository
+  intentionally contains no publisher ID.
+- If the file ever lists other ad networks, keep one line per network.
+
+### Step 3: Put the file at the root of the website
+
+Create a plain-text file named exactly `app-ads.txt` containing that line
+and upload it so it's served at:
+
+**`https://codesapience.com/app-ads.txt`**
+
+How, depending on the host:
+
+| Host | Where to put it |
+|---|---|
+| cPanel / Hostinger / shared hosting | File Manager → `public_html/app-ads.txt` |
+| WordPress | Upload to the site root by FTP or File Manager, or use a plugin such as "Ads.txt Manager" with its app-ads.txt option |
+| GitHub Pages with a custom domain | Commit `app-ads.txt` to the root of the Pages repository (next to `index.html`) |
+| Netlify / Vercel / Firebase Hosting | Put it in the folder that gets published (e.g. `public/`) and redeploy |
+
+Requirements: HTTP 200 (no login, no 404 page), plain text (not an HTML page
+that shows the text), at the root, not blocked by `robots.txt`.
+
+### Step 4: Check it yourself
+
+```
+curl -i https://codesapience.com/app-ads.txt
+```
+
+Expect `HTTP/... 200`, a `text/plain` content type, and exactly your
+`google.com, pub-…, DIRECT, f08c47fec0942fa0` line. Opening the URL in a
+browser should show only that text.
+
+### Step 5: Let AdMob verify it
+
+After the app is linked (section 12): AdMob → **Apps → View all apps →
+app-ads.txt** tab → **Check for updates**. Verification can take up to
+24 hours, sometimes a few days. The status should end up as **Verified**.
+If it says "Not found", re-check steps 1, 3 and 4 (most often the Play
+website and the file's domain don't match, or the file isn't at the root).
+
+Checklist:
+
+- [ ] Production release live and public on Google Play
+- [ ] App linked to its Play listing in AdMob (section 12)
+- [ ] Play Console website = the domain that will host the file
+- [ ] Line copied from AdMob → app-ads.txt tab
+- [ ] `https://<website>/app-ads.txt` returns 200, plain text, that line
+- [ ] AdMob → app-ads.txt → Check for updates → **Verified**
 
 ## Production configuration status
 
-Filled in by you. The repository contains no real IDs.
+The repository contains no real IDs; they live in the gitignored
+`config/ads/admob.production.json`.
 
-| Value | Where | Current state |
+| Value | Where | State (14 Nov 2026) |
 |---|---|---|
-| `ADMOB_ANDROID_APP_ID` (`~`) | Gradle → AndroidManifest | **Placeholder**: Google sample app ID (test ads only) |
-| `ADMOB_ANDROID_BANNER_ID` (`/`) | dart-define | **Test ID** (Google) — production **missing** |
-| `ADMOB_ANDROID_INTERSTITIAL_ID` (`/`) | dart-define | **Test ID** (Google) — production **missing** |
-| `ADMOB_ANDROID_REWARDED_ID` (`/`) | dart-define | **Test ID** (Google) — production **missing** |
-| `ADMOB_IOS_APP_ID` (`~`) | `ios/Flutter/AdMob.xcconfig` | **Placeholder**: Google sample app ID |
-| `ADMOB_IOS_*_ID` (`/`) | dart-define | **Test IDs** — production **missing** |
+| `ADMOB_ANDROID_APP_ID` (`~`) | Gradle → AndroidManifest | Real ID in `admob.production.json`; checked in the build 28 bundle |
+| `ADMOB_ANDROID_BANNER_ID` / `_INTERSTITIAL_ID` / `_REWARDED_ID` (`/`) | dart-define | Real IDs in `admob.production.json` |
+| `ADMOB_IOS_APP_ID` (`~`) | `ios/Flutter/AdMob.xcconfig` | Placeholder: Google sample app ID |
+| `ADMOB_IOS_*_ID` (`/`) | dart-define | Empty (iOS not released) |
+| app-ads.txt | developer website | Live at `https://codesapience.com/app-ads.txt` (HTTP 200, `text/plain`, correct publisher line; checked 14 Nov 2026). Still to do: confirm the Play website is `https://codesapience.com`, then AdMob verification after linking (section 11, steps 1 and 5) |
+| Play store linking | AdMob | To do after launch (section 12) |
+
+Release builds must use
+`flutter build appbundle --release --dart-define-from-file=config/ads/admob.production.json`;
+without it, release builds have ads disabled.
 
 ## 12. Google Play app linking
 
-A closed-test-only app is not publicly listed, so AdMob cannot link it yet.
-After Streak Flow is published to production on Google Play:
+Only possible once Streak Flow is public on Google Play (production, live
+for everyone; a closed test isn't enough).
 
-AdMob → Apps → Streak Flow → **App settings → Add store** → search for
-`com.codesapience.streakflow` → link.
+AdMob → **Apps → View all apps → Streak Flow → App settings → App store
+details → Add** → search `com.codesapience.streakflow` (or "StreakFlow") →
+select the Google Play result → **Add**.
+
+If search doesn't find it yet, the listing may take a few hours after the
+release goes live; try again later.
 
 ## 13. AdMob app readiness
 
-After linking, AdMob reviews the app ("app readiness"). Until approved, ad
-serving is limited. Check AdMob → Apps → status. Common blockers: store listing
-not linked, policy issues, missing app-ads.txt (warning, not a blocker).
+After linking, AdMob reviews the app ("app readiness"); until it's
+approved, ads serve in limited numbers. Check AdMob → **Apps → View all
+apps → Status**:
+
+- **Ready**: ads serve normally.
+- **Getting ready / Requires review**: wait; usually a few days.
+- **Limited ad serving**: open the app for the reason (unlinked store,
+  policy issue, invalid traffic check). A missing app-ads.txt is a warning,
+  not a blocker, but fix it anyway (section 11).
+
+Don't tap your own ads in the production app to test them; use a device
+registered as an AdMob test device, or debug builds (test ads).
 
 ## 14. Troubleshooting
 
