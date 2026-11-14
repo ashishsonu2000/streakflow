@@ -46,6 +46,40 @@ I'll keep improving it, so keep the ideas coming: Settings → Send
 feedback. Thank you for being part of this!
 ```
 
+## Launch: message for Testers Community (paid testing service)
+
+Send through their usual contact channel once the production release is
+live. **Don't ask them for Play Store reviews or ratings**: reviews from a
+paid service count as incentivised reviews under Google Play policy and
+can be removed or get the app penalised. Thank them, tell them testing is
+done, and ask for any final findings in private.
+
+```
+Hi Testers Community team,
+
+Good news: Google approved production access for StreakFlow
+(com.codesapience.streakflow) on 14 November 2026, and the app is now
+rolling out on Google Play. Thank you. Your report and your testers'
+feedback shaped the releases Google reviewed:
+• Build 25: "Rate StreakFlow", a one-time review prompt and first-use
+  tips, from your report
+• Store listing: a longer description and captioned screenshots, also
+  from your report
+• Builds 26-28: a Done button on reminders, an evening check-in,
+  milestone celebrations and sharing
+
+The closed test is complete, so no further testing is needed. Your
+testers can leave the test whenever they like from the opt-in page
+(https://play.google.com/apps/testing/com.codesapience.streakflow);
+uninstalling is fine too.
+
+If your testers noticed anything in the last builds (a bug, a crash or
+something confusing), I'd be glad to hear it, through Google Play's
+private feedback or by reply here, with the device model if possible.
+
+Thanks again for your help getting StreakFlow to launch!
+```
+
 ## Build 28 update: milestones and sharing (WhatsApp / text / DM)
 
 For build 28 (1.0.0+28). Send once it's live in Closed testing. Testers
