@@ -525,3 +525,20 @@ shortened. Exact text sent:
 
 While waiting: keep testers active on Closed testing, answer any new Play
 private feedback, and don't change the testing tracks.
+
+## 12. Production access granted (14 Nov 2026)
+
+Google approved the second application on 14 Nov 2026, three days after
+it was submitted (§11).
+
+- Release: build 28 (1.0.0+28), rebuilt with production ads
+  (`--dart-define-from-file=config/ads/admob.production.json`; real
+  AdMob app ID and ad units checked in the bundle). Builds 26-28 before
+  this were built without it, so ads were off during testing. Archived as
+  `../releases/streakflow-1.0.0+28.aab`; tagged `v1.0.0+28` on `main`.
+- Roll out to Production as a staged rollout (10-20%), watch Android
+  vitals for a few days, then go to 100%.
+- After it's live: link the app to its Play listing in AdMob, publish
+  `app-ads.txt`, and send testers the launch message
+  (`TESTER_INVITATION.md`, "Launch").
+- Shared cards' Play link now works for everyone.

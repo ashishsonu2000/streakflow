@@ -7,6 +7,45 @@ Google refused production access on 12 Oct 2026 because testers were not
 engaged, so testers must **use** the app, not just keep it installed. Never
 tell testers that installing alone is enough.
 
+## Launch: StreakFlow is live (WhatsApp / text / DM)
+
+Production access was granted on 14 Nov 2026. Send once the production
+release is live and the public Play page opens for everyone (check the
+link from a phone that isn't signed in as a tester). Asks for an honest
+review only: no offers or rewards for reviews, and no asking for 5 stars
+(Google Play policy).
+
+Testers who are still in the closed test usually see "Send private
+feedback" instead of a public rating box; leaving the test from the
+opt-in link fixes that. Their app and habits stay on the phone.
+
+```
+Hi! Great news: StreakFlow is now live on Google Play for everyone 🎉
+
+Google approved it on 14 November, and that's thanks to you. You used it
+day after day, and your feedback shaped it: counting each glass of water,
+the Done button on reminders and the evening check-in all came from you.
+The launch version also celebrates your streak milestones with a card
+you can share. Thank you so much 🙏
+
+Two small favours, if you have a minute:
+
+1. Leave a review on the Play Store. An honest rating and a line or two
+   about what you use it for helps other people find the app:
+   https://play.google.com/store/apps/details?id=com.codesapience.streakflow
+
+   If you only see "Send private feedback" and no stars, you're still in
+   the test group. Leave it here, then come back to the link above (your
+   app and habits stay as they are):
+   https://play.google.com/apps/testing/com.codesapience.streakflow
+
+2. Know someone who's trying to build a habit? Share the link, or share
+   your next streak card straight from the app.
+
+I'll keep improving it, so keep the ideas coming: Settings → Send
+feedback. Thank you for being part of this!
+```
+
 ## Build 28 update: milestones and sharing (WhatsApp / text / DM)
 
 For build 28 (1.0.0+28). Send once it's live in Closed testing. Testers
