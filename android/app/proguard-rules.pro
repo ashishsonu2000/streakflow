@@ -24,3 +24,10 @@
 -keep class * extends androidx.work.ListenableWorker {
     <init>(android.content.Context, androidx.work.WorkerParameters);
 }
+
+# Edge-to-edge: MainActivity calls androidx.activity's enableEdgeToEdge()
+# (androidx.activity.EdgeToEdge). Keep that class and its methods
+# unrenamed and not inlined, so Play Console's scan can see the call;
+# with it obfuscated, Play kept reporting "Edge-to-edge may not display
+# for all users" on build 30.
+-keep class androidx.activity.EdgeToEdge { *; }
