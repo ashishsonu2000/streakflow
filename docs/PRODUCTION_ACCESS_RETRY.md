@@ -659,3 +659,24 @@ stopped at 26), so build 29 is the first production release instead.
 - Sent for review 15 Nov 2026. Managed publishing is on: once approved,
   press **Publish** in Publishing overview to go live.
 - Tagged `v1.0.1+29` on `main`.
+
+**EU consent gap found (15 Nov 2026).** AdMob has no European regulations
+message yet: the message builder's Save draft / Publish stay disabled,
+most likely because the AdMob app isn't linked to a Play listing (shows
+`ID: —`). "Maximize message coverage" is on, but a UMP test with debug
+geography EEA (profile build, production AdMob ID, Medium_Phone
+emulator) showed no form: `consent_status=1` (not required),
+`privacy_options_requirement_status=NOT_REQUIRED`, ads requested.
+Decision: publish when approved and close the gap the same day.
+
+Launch-day steps, in order:
+1. Publishing overview → **Publish** (after Google approves).
+2. AdMob → Apps → StreakFlow → App settings → link to the Play listing.
+3. AdMob → Privacy & messaging → European regulations → Create: app
+   StreakFlow (privacy URL already set), Consent + Manage options →
+   Publish. Then US state regulations → Create → Publish.
+4. Re-test on an emulator: profile build with
+   `--dart-define-from-file=config/ads/admob.production.json
+   --dart-define=UMP_DEBUG_GEOGRAPHY=eea`; the consent form must appear
+   and Settings must show Ad privacy choices.
+5. app-ads.txt Verified (ADMOB_SETUP.md §11), launch messages, vitals.
