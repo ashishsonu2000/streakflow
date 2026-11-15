@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/ads/ad_providers.dart';
 import '../../../core/billing/premium_store.dart';
+import '../../../core/updates/app_update_service.dart';
 import '../../../features/milestones/presentation/celebration_host.dart';
 import '../../../features/milestones/presentation/milestone_providers.dart';
 import '../../../features/notifications/presentation/providers/evening_check_in_provider.dart';
@@ -43,6 +44,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         ref.read(premiumStoreProvider.notifier).onAppResumed();
         ref.read(streakRefresherProvider).refreshIfNewDay();
         _syncNotifications();
+        _checkForUpdate();
       },
     );
 
@@ -68,8 +70,44 @@ class _MainShellState extends ConsumerState<MainShell> {
         _syncNotifications();
 
         ref.read(adsControllerProvider.notifier).initialize();
+
+        // A newer version on Play: a few seconds in, so it never lands
+        // on top of the first frame or a startup celebration.
+        Future.delayed(_updateCheckDelay, () {
+          if (mounted) _checkForUpdate();
+        });
       }
     });
+  }
+
+  static const _updateCheckDelay = Duration(seconds: 4);
+
+  /// Google Play in-app updates (see AppUpdatePolicy for when a prompt
+  /// shows). Never throws; nothing happens outside Play installs.
+  Future<void> _checkForUpdate() async {
+    await ref.read(appUpdateCoordinatorProvider).checkAndPrompt(
+          onReadyToInstall: _showRestartForUpdate,
+        );
+  }
+
+  /// A flexible update finished downloading: installing it restarts the
+  /// app, so the user picks the moment. Shown again on the next resume
+  /// if dismissed.
+  void _showRestartForUpdate() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('A new version of StreakFlow is ready.'),
+        duration: const Duration(seconds: 10),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Restart',
+          onPressed: () => ref.read(appUpdateCoordinatorProvider).install(),
+        ),
+      ),
+    );
   }
 
   /// At startup and on resume. In order: first follow a time-zone or

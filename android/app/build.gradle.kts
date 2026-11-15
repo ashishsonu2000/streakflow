@@ -13,7 +13,7 @@ dependencies {
     )
     // enableEdgeToEdge() in MainActivity. Already in the graph through
     // the Flutter embedding; declared so the app compiles against it.
-    implementation("androidx.activity:activity-ktx:1.9.0")
+    implementation("androidx.activity:activity-ktx:1.10.1")
 }
 
 // ==================================================================
