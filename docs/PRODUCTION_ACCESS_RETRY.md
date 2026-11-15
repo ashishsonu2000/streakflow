@@ -755,3 +755,37 @@ blockers):
 To try in build 31: keep `androidx.activity.EdgeToEdge*` un-obfuscated
 (proguard-rules.pro) and a newer androidx.activity; upload to Internal
 testing to see whether the recommendations clear.
+
+## 16. Build 31 (1.0.3+31, 15 Nov 2026)
+
+| Change | File |
+|---|---|
+| **Google Play in-app updates** (`in_app_update` 5.0.0). `AppUpdatePolicy`: a downloaded flexible update → offer the restart; Play update priority 4-5 → immediate (full screen), also resumes a half-finished one; priority 2-3 → flexible prompt straight away; otherwise the flexible prompt once the update is 2+ days old on that device (`clientVersionStalenessDays`), so a staged rollout isn't pushed on day one; "No thanks" pauses the flexible prompt for 3 days (`app_update_snoozed_until_v1`). `AppUpdateCoordinator` runs at startup (4 s in) and on resume, one flow at a time. When the flexible download is ready, MainShell shows "A new version of StreakFlow is ready." with **Restart** (shown again on the next resume if dismissed) | `lib/core/updates/app_update_policy.dart`, `lib/core/updates/app_update_service.dart`, `lib/shell/presentation/pages/main_shell.dart` |
+| **Edge-to-edge recommendations, second try.** `-keep class androidx.activity.EdgeToEdge { *; }` so the `enableEdgeToEdge()` call isn't renamed or inlined (mapping now shows `androidx.activity.EdgeToEdge -> androidx.activity.EdgeToEdge`); androidx.activity 1.10.1 | `android/app/proguard-rules.pro`, `android/app/build.gradle.kts` |
+| Tests: every policy rule; coordinator accept / decline (snooze) / failure (no snooze) / immediate / no Play / overlapping checks / install | `test/core/app_update_test.dart` |
+| Version 1.0.3+31 | `pubspec.yaml` |
+
+Priority is set per release only through the Play Developer API
+(`inAppUpdatePriority` on the track release), not the Play Console form; without
+it every release is priority 0 (flexible after 2 days).
+
+`flutter analyze`: no issues. `flutter test`: all 687 pass.
+
+**Device test (release build with test ads, 15 Nov 2026):** installs over
+build 30 with data kept, edge-to-edge unchanged on Android 34 and 37. The
+update check fails quietly on a sideloaded install, as expected
+(`[Updates] check failed: ... ERROR_INSTALL_NOT_ALLOWED`), no prompt, no
+crash. The prompts themselves can only be tested with a Play-installed
+build and a newer version on the same track (Internal testing or internal
+app sharing): install 31 from Internal testing, upload 32, open the app.
+
+Production AAB: real AdMob app ID, no test ID, version 1.0.3, same signing
+certificate. Archived as `../releases/streakflow-1.0.3+31.aab`.
+
+**Release notes (en-US, ≤500 chars, 157):**
+StreakFlow now lets you know when a new version is out and updates right inside the app: no trip to the Play Store needed. Plus small fixes and improvements.
+
+**Plan:** upload 31 to Internal testing first and check whether Play still
+lists the two edge-to-edge recommendations. Promote to Production after
+the build 30 rollout check (17 Nov), as a staged rollout; 31 replaces 30
+for the users it reaches.
