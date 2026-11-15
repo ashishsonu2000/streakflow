@@ -734,6 +734,24 @@ behind the status and navigation bars, with no more black strip under the
 navigation buttons on older Android versions. Plus small fixes and
 improvements.
 
-**Play Console, to do:** upload the AAB to Production (staged rollout is now
-available, for example 20%), add the notes above, send for review. Optionally
-send the same build to Closed testing - Alpha and Internal testing.
+**Play Console (15 Nov 2026):** Production release 30 (1.0.2), staged
+rollout 20% (all targeted countries), notes above, sent for review. The
+first draft was a full rollout; Play can't lower a saved release to a
+percentage, so it was discarded and recreated from the library. Raise it in
+Production → Manage rollout once vitals and reviews look fine.
+
+**Play still lists both edge-to-edge recommendations on 30 (1.0.2)** (not
+blockers):
+- "Your app uses deprecated APIs or parameters for edge-to-edge":
+  `Window.setStatusBarColor` / `setNavigationBarColor` in `e.r.r`, `e.s.r`,
+  `e.u.r`. The R8 mapping (`build/app/outputs/mapping/release/mapping.txt`)
+  shows these are `androidx.activity.EdgeToEdgeApi23/26/29`, i.e. the
+  inside of `enableEdgeToEdge()` itself, which sets the colors on older
+  Android versions (no effect on Android 15+).
+- "Edge-to-edge may not display for all users" stays even though
+  `enableEdgeToEdge()` is called. Not confirmed why; possibly R8 renames
+  `androidx.activity.EdgeToEdge` (to `e.q`) so Play's scan doesn't
+  recognise the call.
+To try in build 31: keep `androidx.activity.EdgeToEdge*` un-obfuscated
+(proguard-rules.pro) and a newer androidx.activity; upload to Internal
+testing to see whether the recommendations clear.
