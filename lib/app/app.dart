@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/profile/domain/models/app_theme_mode.dart';
@@ -60,6 +61,14 @@ class StreakCalculatorApp extends ConsumerWidget {
       // -----------------------------------------------------------
 
       routerConfig: app_router.router,
+
+      // Transparent system bars on every screen, including the ones
+      // without an AppBar (onboarding, full-screen pages). An AppBar
+      // or a nested AnnotatedRegion still overrides this.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.systemUiFor(Theme.of(context).brightness),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 

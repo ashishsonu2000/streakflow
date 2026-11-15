@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/ads/ad_providers.dart';
 import '../../../core/billing/premium_store.dart';
 import '../../../features/milestones/presentation/celebration_host.dart';
@@ -98,14 +99,8 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     // Most tabs have no AppBar, so nothing sets the status bar icon
     // color for them; without this they stay light on a light surface.
-    final overlayStyle = theme.brightness == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlayStyle.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
+      value: AppTheme.systemUiFor(theme.brightness),
       // Streak milestones and new achievements, with Share.
       child: CelebrationHost(
         child: Scaffold(
