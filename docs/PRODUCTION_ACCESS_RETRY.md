@@ -680,3 +680,60 @@ Launch-day steps, in order:
    --dart-define=UMP_DEBUG_GEOGRAPHY=eea`; the consent form must appear
    and Settings must show Ad privacy choices.
 5. app-ads.txt Verified (ADMOB_SETUP.md §11), launch messages, vitals.
+
+**Launch day (15 Nov 2026), outcome:**
+- Google published build 29 on approval even though managed publishing was
+  on: Production Active, 29 (1.0.1), 178 countries / regions.
+- AdMob app linked to the Play listing. That enabled the message builder.
+- "StreakFlow EU consent" (European regulations) published: Consent,
+  Manage options, and Do not consent turned on for every country. "StreakFlow US
+  states" (US state regulations) published with the defaults.
+- EEA re-test passed (profile build, production AdMob ID,
+  `UMP_DEBUG_GEOGRAPHY=eea`, Medium_Phone): the form shows at launch, no ad
+  request before an answer, Do not consent stores `IABTCF_PurposeConsents`
+  all 0, Settings → Ad Privacy Choices reopens the form, Consent stores all 1.
+- AdMob app review finished: Ready, ad serving enabled.
+- app-ads.txt: `https://codesapience.com/app-ads.txt` returns 200 text/plain
+  with the right publisher line (the Play website `http://www.codesapience.com`
+  redirects there). AdMob shows "No ad requests with app-ads.txt yet"; it
+  verifies after live ad traffic, up to 7 days.
+
+## 15. Build 30 (1.0.2+30, 15 Nov 2026)
+
+Fixes Play Console's recommended action on 29 (1.0.1): "Edge-to-edge may
+not display for all users".
+
+| Change | File |
+|---|---|
+| **Edge-to-edge on every Android version.** `MainActivity` extends `FlutterFragmentActivity` and calls `enableEdgeToEdge()` before `super.onCreate` (it's an androidx `ComponentActivity` extension, which `FlutterActivity` isn't). `androidx.activity:activity-ktx:1.9.0` declared; the same version was already in the graph through the Flutter embedding | `android/app/src/main/kotlin/.../MainActivity.kt`, `android/app/build.gradle.kts` |
+| **Transparent system bars everywhere.** `AppTheme.lightSystemUi` / `darkSystemUi` (transparent status and navigation bars, icon colors per theme, no nav bar contrast scrim), used by both AppBar themes, the main shell and `MaterialApp.builder`. Flutter's `SystemUiOverlayStyle.dark/.light` set the navigation bar to black: a black strip under the navigation buttons on Android 14 and below (Android 15+ ignores the color). Screens without an AppBar (onboarding) had Flutter's grey translucent status bar on Android 14 and below | `lib/app/theme/app_theme.dart`, `lib/app/app.dart`, `lib/shell/presentation/pages/main_shell.dart` |
+| Version 1.0.2+30 | `pubspec.yaml` |
+
+`flutter analyze`: no issues. `flutter test`: all 671 pass.
+
+**Device test (release build with test ads, 15 Nov 2026):**
+
+| Check | Result |
+|---|---|
+| Android 34 (new Pixel_API_34 emulator), first edge-to-edge build: nothing under the bars, but a black strip under the gesture bar and a grey status bar on onboarding | Found, fixed above |
+| Android 34, light, gesture navigation: Home, Habits, Add Habit (top, middle, end of form clears the gesture bar and the floating button), Calendar, Stats with banner ad | Pass |
+| Android 34, dark, 3-button navigation: Home, Habits, sort and habit menus, Complete dialog, achievement popup, Habit Details (end of list clears the bar), Settings | Pass |
+| Android 34, onboarding and keyboard (name field stays above the keyboard) | Pass (before the system bar style fix) |
+| Android 37 (Medium_Phone): Home, Settings unchanged | Pass |
+| Production AAB: real AdMob app ID, no test ID, version 1.0.2, same signing certificate as build 29 | Pass |
+| iOS | Not tested |
+
+Not related to this build: on Habit Details in dark mode, the Recent Activity
+row has a light background.
+
+Archived as `../releases/streakflow-1.0.2+30.aab`.
+
+**Release notes (en-US, ≤500 chars, 228):**
+A cleaner look on every Android phone: StreakFlow now draws edge to edge,
+behind the status and navigation bars, with no more black strip under the
+navigation buttons on older Android versions. Plus small fixes and
+improvements.
+
+**Play Console, to do:** upload the AAB to Production (staged rollout is now
+available, for example 20%), add the notes above, send for review. Optionally
+send the same build to Closed testing - Alpha and Internal testing.
