@@ -41,10 +41,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       onResume: () {
         ref.read(premiumStoreProvider.notifier).onAppResumed();
         ref.read(streakRefresherProvider).refreshIfNewDay();
-        // A new day, or habits done elsewhere (a reminder's Done).
-        ref.read(syncEveningCheckInsProvider)();
-        // The app was opened: push the comeback reminder back.
-        ref.read(syncComebackReminderProvider)();
+        _syncNotifications();
       },
     );
 
@@ -67,15 +64,24 @@ class _MainShellState extends ConsumerState<MainShell> {
         // with the plan.
         ref.read(reminderEntitlementSyncProvider);
 
-        // Evening check-in for habits still pending (kept a week ahead).
-        ref.read(syncEveningCheckInsProvider)();
-
-        // "Your streaks are waiting" after a few days away.
-        ref.read(syncComebackReminderProvider)();
+        _syncNotifications();
 
         ref.read(adsControllerProvider.notifier).initialize();
       }
     });
+  }
+
+  /// At startup and on resume. In order: first follow a time-zone or
+  /// clock change (everything else schedules in the current zone), then
+  /// the evening check-in for habits still pending (a new day, or habits
+  /// done from a reminder) and the comeback reminder (the app was
+  /// opened, so push it back).
+  Future<void> _syncNotifications() async {
+    await ref.read(reminderClockSyncProvider)();
+    if (!mounted) return;
+    await ref.read(syncEveningCheckInsProvider)();
+    if (!mounted) return;
+    await ref.read(syncComebackReminderProvider)();
   }
 
   @override

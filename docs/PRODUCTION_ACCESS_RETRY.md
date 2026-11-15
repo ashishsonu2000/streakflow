@@ -616,3 +616,35 @@ times on one reminder.
 5. Docs: §14 for build 29 with changes, device test and release notes.
 6. Commit, push, merge to `main`, tag `v1.0.1+29`.
 7. Play Console: Production, staged rollout 20% → 100%.
+
+## 14. Build 29 (1.0.1+29, 15 Nov 2026)
+
+The first update after the launch, from the §13 plan (items 1-4).
+
+| Change | File |
+|---|---|
+| **Reminders follow time-zone changes.** The zone and time of the last check are stored; at startup and on resume the device's zone is re-read, and if it changed (or the clock went back by more than an hour) every habit reminder, the evening check-ins and the comeback reminder are rescheduled. The check is recorded only after a successful reschedule, so a failed one is retried. Nothing stored (first run after the update) means no reschedule | `.../notifications/domain/services/reminder_clock_check.dart`, `.../providers/reminder_entitlement_sync.dart` (`reminderClockSyncProvider`), `notification_service.dart` (`refreshLocalTimeZone`), `main_shell.dart` |
+| **+1 keeps the reminder.** After a +1 from a reminder or a single-habit check-in, the notification is put back silently with the new count ("Still pending today (3/8). Tap +1 to log one.") and its +1 button; the last step closes it. Both the background handler and the in-app (iOS / running app) handler | `reminder_actions.dart` (`restoreStepReminder`, `stepProgressBody`), `notification_service.dart` (`showStepProgress`), `evening_check_in.dart`, `lib/main.dart` |
+| Shared text's Play link carries a referrer (`utm_source=streakflow`, `utm_medium=share`, `utm_campaign=streak` or `achievement`) for Play Console's acquisition report | `lib/features/sharing/domain/share_moment.dart` (`AppLinks.shared`) |
+| Play review asked once, right after the first 7-day (or longer) streak celebration is closed; the dashboard's 7-day prompt stays as the fallback and shares the same once-only flag | `rate_app_service.dart` (`shouldPromptAfterCelebration`), `celebration_host.dart` |
+| Tests: zone change / clock back / small correction / first run, retry until recorded, +1 notification text and when it closes, referrer link, review prompt after celebration | `test/features/notifications/reminder_clock_check_test.dart`, `milestones_test.dart`, `dashboard_tips_test.dart` |
+
+`flutter analyze`: no issues. `flutter test`: all 671 pass.
+
+**Device test (emulator Pixel API 35, release build with test ads, 15 Nov 2026):**
+
+| Check | Result |
+|---|---|
+| Update in place over build 25 data (same signing key), data kept | Pass |
+| Zone Asia/Kolkata → Europe/London, app resumed: log `[Reminders] time zone changed ... rescheduling`; Drink water's 13:14 alarm moved 5.5 h later in absolute time (still 13:14 local), 20:00 check-in likewise | Pass |
+| Resume again in the same zone: no reschedule | Pass |
+| Back to Asia/Kolkata: rescheduled to 13:14 IST | Pass |
+| Drink water (8/day) reminder, +1 eight times from the shade: notification back each time with 1/8 … 7/8 and +1; the 8th tap closed it; app shows 8/8 Completed | Pass |
+| Production AAB: real AdMob app ID in the manifest, no test ID | Pass |
+| Review prompt after a 7-day celebration (Google decides whether the sheet shows; not reliable on an emulator), referrer in Play Console | Not tested |
+| iOS | Not tested |
+
+Archived as `../releases/streakflow-1.0.1+29.aab`.
+
+**Release notes (en-US, ≤500 chars, 247):**
+Reminders now follow you when you travel: change time zone and they move to the right local time. Tap +1 on a reminder as many times as you need: it stays with the new count (3/8) until today's target is reached. Plus small fixes and improvements.

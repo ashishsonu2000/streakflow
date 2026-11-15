@@ -49,6 +49,20 @@ class RateAppService {
     return streak > previousStreak && streak >= milestoneStreak;
   }
 
+  /// Whether to ask right after a streak milestone celebration of [days]
+  /// days was closed: the happiest moment to ask, and the first choice.
+  /// The dashboard's [shouldPromptForMilestone] stays as the fallback
+  /// (overall streak); both share [milestonePromptKey], so it's asked
+  /// once either way.
+  static bool shouldPromptAfterCelebration({
+    required SharedPreferences? prefs,
+    required int days,
+  }) {
+    if (prefs == null) return false;
+    if (prefs.getBool(milestonePromptKey) ?? false) return false;
+    return days >= milestoneStreak;
+  }
+
   /// Asks Google Play / the App Store to show the in-app review sheet
   /// once, after the user reaches a [milestoneStreak]-day streak.
   Future<void> promptForMilestone(SharedPreferences prefs) async {

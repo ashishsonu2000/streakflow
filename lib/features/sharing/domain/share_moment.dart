@@ -6,6 +6,15 @@ import '../../achievements/domain/models/achievement.dart';
 abstract final class AppLinks {
   static const String playStore =
       'https://play.google.com/store/apps/details?id=com.codesapience.streakflow';
+
+  /// [playStore] for shared posts, tagged so Play Console's acquisition
+  /// report (Store analysis, by UTM source/medium/campaign) shows the
+  /// installs that came from shared cards. [campaign]: what was shared
+  /// (`streak` or `achievement`). The referrer value is URL-encoded, as
+  /// Google Play expects.
+  static String shared(String campaign) =>
+      '$playStore&referrer=utm_source%3Dstreakflow'
+      '%26utm_medium%3Dshare%26utm_campaign%3D$campaign';
 }
 
 enum ShareMomentKind { streak, achievement }
@@ -40,7 +49,7 @@ class ShareMoment {
       days: days,
       shareText: '🔥 $days-day streak on "$habitTitle"! '
           "I'm building better habits with StreakFlow.\n"
-          '${AppLinks.playStore}',
+          '${AppLinks.shared('streak')}',
     );
   }
 
@@ -53,7 +62,7 @@ class ShareMoment {
       icon: achievement.icon,
       shareText: '🏆 I unlocked "${achievement.title}" in StreakFlow: '
           '${achievement.description}\n'
-          '${AppLinks.playStore}',
+          '${AppLinks.shared('achievement')}',
     );
   }
 

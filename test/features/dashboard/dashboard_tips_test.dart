@@ -91,4 +91,33 @@ void main() {
       );
     });
   });
+
+  group('rating prompt after a milestone celebration', () {
+    bool should(int days) => RateAppService.shouldPromptAfterCelebration(
+          prefs: prefs,
+          days: days,
+        );
+
+    test('asks after a 7-day or longer milestone', () {
+      expect(should(7), isTrue);
+      expect(should(30), isTrue);
+    });
+
+    test('not after the 3-day milestone', () {
+      expect(should(3), isFalse);
+    });
+
+    test('once per install, shared with the dashboard prompt', () async {
+      await prefs.setBool(RateAppService.milestonePromptKey, true);
+      expect(should(7), isFalse);
+      expect(
+        RateAppService.shouldPromptForMilestone(
+          prefs: prefs,
+          previousStreak: 6,
+          streak: 7,
+        ),
+        isFalse,
+      );
+    });
+  });
 }

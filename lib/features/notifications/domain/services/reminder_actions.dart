@@ -81,6 +81,17 @@ abstract final class ReminderActions {
     }
   }
 
+  /// Body of the reminder to put back after a +1 ("Still pending today
+  /// (3/8). Tap +1 to log one."), or null when there's nothing to put
+  /// back: the daily target is reached, or the habit has no target (its
+  /// Done button finishes it).
+  static String? stepProgressBody(Habit habit) {
+    if (habit.targetPerDay <= 1 || habit.completedToday) return null;
+    final count = habit.todayCount;
+    if (count >= habit.targetPerDay) return null;
+    return EveningCheckIn.stepBody(count, habit.targetPerDay);
+  }
+
   /// Whether a background tap completed a habit since the last check;
   /// clears the flag.
   static Future<bool> takePendingRefresh(
@@ -150,7 +161,43 @@ Future<void> onReminderActionInBackground(NotificationResponse response) async {
       await EveningCheckIn.sync(repository: repository, service: service);
   AppLogger.always('[ReminderAction] check-ins planned after sync: $planned');
 
+  await restoreStepReminder(response, habitId, repository, service);
   await _celebrateMilestone(before, repository, preferences, service);
+}
+
+/// The +1 button dismisses its notification; while the daily target
+/// isn't reached, put it back with the new count so the next +1 is one
+/// tap away (8 glasses of water no longer need 8 reminders).
+Future<void> restoreStepReminder(
+  NotificationResponse response,
+  String habitId,
+  HabitRepository repository,
+  NotificationService service,
+) async {
+  final id = response.id;
+  final payload = response.payload;
+  if (id == null || payload == null) return;
+  try {
+    final habit = await repository.getById(habitId);
+    if (habit == null) return;
+    final body = ReminderActions.stepProgressBody(habit);
+    if (body == null) return;
+
+    await service.showStepProgress(
+      id: id,
+      title: habit.title,
+      body: body,
+      payload: payload,
+    );
+    AppLogger.always(
+      '[ReminderAction] step reminder kept: '
+      '${habit.todayCount}/${habit.targetPerDay}',
+    );
+  } catch (error, stackTrace) {
+    AppLogger.always(
+      '[ReminderAction] could not keep step reminder: $error\n$stackTrace',
+    );
+  }
 }
 
 /// A milestone reached from the notification: a "7-day streak!"

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/storage/shared_preferences_provider.dart';
 import 'features/habits/presentation/providers/habit_command_provider.dart';
+import 'features/habits/presentation/providers/habit_repository_provider.dart';
 import 'features/notifications/domain/services/reminder_actions.dart';
 import 'features/notifications/presentation/providers/notification_service_provider.dart';
 
@@ -121,6 +122,14 @@ Future<void> _onNotificationResponse(
   await container
       .read(habitCommandNotifierProvider.notifier)
       .completeHabit(habitId);
+
+  // +1 below the daily target: put the reminder back with the new count.
+  await restoreStepReminder(
+    response,
+    habitId,
+    container.read(habitRepositoryProvider),
+    container.read(notificationServiceProvider),
+  );
 }
 
 /// Done / +1 taps handled in the background write straight to the
