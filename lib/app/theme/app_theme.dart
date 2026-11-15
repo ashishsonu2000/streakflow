@@ -13,6 +13,43 @@ class AppTheme {
   const AppTheme._();
 
   // ================================================================
+  // SYSTEM BARS (edge-to-edge)
+  //
+  // The app draws behind the status and navigation bars on every
+  // Android version (MainActivity calls enableEdgeToEdge()), so both
+  // bars are transparent and only the icon colors change with the
+  // theme. Flutter's SystemUiOverlayStyle.dark/.light are not used:
+  // they paint the navigation bar black, which shows on Android 14
+  // and below (Android 15+ ignores the color).
+  // ================================================================
+
+  /// Light theme: dark icons on transparent bars.
+  static const SystemUiOverlayStyle lightSystemUi = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  );
+
+  /// Dark theme: light icons on transparent bars.
+  static const SystemUiOverlayStyle darkSystemUi = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarContrastEnforced: false,
+  );
+
+  /// The system bar style for [brightness].
+  static SystemUiOverlayStyle systemUiFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkSystemUi : lightSystemUi;
+
+  // ================================================================
   // LIGHT THEME
   // ================================================================
 
@@ -61,7 +98,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.black,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: lightSystemUi,
       ),
 
       // ------------------------------------------------------------
@@ -283,7 +320,7 @@ class AppTheme {
         foregroundColor:
         colorScheme.onSurface,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: darkSystemUi,
 
         titleTextStyle:
         darkTextTheme.titleLarge?.copyWith(

@@ -11,6 +11,9 @@ dependencies {
     coreLibraryDesugaring(
         "com.android.tools:desugar_jdk_libs:2.1.5",
     )
+    // enableEdgeToEdge() in MainActivity. Already in the graph through
+    // the Flutter embedding; declared so the app compiles against it.
+    implementation("androidx.activity:activity-ktx:1.9.0")
 }
 
 // ==================================================================
