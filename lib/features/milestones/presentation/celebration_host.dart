@@ -6,6 +6,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../achievements/domain/models/achievement.dart';
 import '../../achievements/presentation/providers/achievements_provider.dart';
 import '../../notifications/presentation/providers/notification_service_provider.dart';
+import '../../settings/domain/services/rate_app_service.dart';
 import '../../sharing/domain/share_moment.dart';
 import '../../sharing/presentation/share_moment_dialog.dart';
 import '../domain/achievement_celebrations.dart';
@@ -121,6 +122,7 @@ class _CelebrationHostState extends ConsumerState<CelebrationHost> {
       // The "🔥 N-day streak!" notification has done its job.
       ref.read(notificationServiceProvider).clearMilestoneNotifications();
       await shown;
+      _maybeAskForReview(moment);
     } finally {
       CelebrationHost._busy = false;
     }
@@ -129,6 +131,27 @@ class _CelebrationHostState extends ConsumerState<CelebrationHost> {
     if (mounted && ref.read(celebrationQueueProvider).isNotEmpty) {
       _showNext();
     }
+  }
+
+  /// After the first 7-day (or longer) milestone card is closed, ask
+  /// once for a Play review (RateAppService; Google decides whether the
+  /// sheet actually shows).
+  void _maybeAskForReview(ShareMoment moment) {
+    final days = moment.days;
+    if (moment.kind != ShareMomentKind.streak || days == null) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (!RateAppService.shouldPromptAfterCelebration(
+      prefs: prefs,
+      days: days,
+    )) {
+      return;
+    }
+    // A moment after the dialog has gone.
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted && prefs != null) {
+        RateAppService().promptForMilestone(prefs);
+      }
+    });
   }
 
   /// The achievement if there is one (rarer), else the longest streak.

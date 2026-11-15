@@ -124,21 +124,7 @@ class NotificationService {
 
     // Use the device's actual timezone so reminders fire at the
     // time the user picked in their own local time, not IST.
-    try {
-      final deviceTimezone =
-          await FlutterTimezone.getLocalTimezone();
-
-      tz.setLocalLocation(
-        tz.getLocation(deviceTimezone.identifier),
-      );
-    } catch (error) {
-      AppLogger.log(
-        'Failed to resolve device timezone, '
-            'falling back to UTC: $error',
-      );
-
-      tz.setLocalLocation(tz.UTC);
-    }
+    await refreshLocalTimeZone();
 
     AppLogger.log(
       'Timezone: ${tz.local.name}',
@@ -558,6 +544,45 @@ class NotificationService {
     );
   }
 
+  /// Reads the device's time zone and makes it `tz.local` (UTC if it
+  /// can't be read). It can change while the app is running (travel, or
+  /// the user changing it), so this runs again on resume, not only at
+  /// startup. Returns the zone's name. Needs `tz.initializeTimeZones()`.
+  Future<String> refreshLocalTimeZone() async {
+    try {
+      final deviceTimezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(deviceTimezone.identifier));
+    } catch (error) {
+      AppLogger.log(
+        'Failed to resolve device timezone, falling back to UTC: $error',
+      );
+      tz.setLocalLocation(tz.UTC);
+    }
+    return tz.local.name;
+  }
+
+  /// Puts a reminder back after its +1 button (which dismisses it) when
+  /// the daily target isn't reached yet, with the new count and the +1
+  /// button, silently. Same [id] and [payload] as the tapped reminder.
+  Future<void> showStepProgress({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    await _notifications.show(
+      id,
+      title,
+      body,
+      _habitNotificationDetails(
+        withDoneAction: true,
+        countsSteps: true,
+        silent: true,
+      ),
+      payload: payload,
+    );
+  }
+
   /// Removes "🔥 N-day streak!" notifications from the shade once the app
   /// has celebrated them (they only exist to bring the user to the
   /// celebration). Never throws.
@@ -610,12 +635,7 @@ class NotificationService {
   /// prompts (no UI there).
   Future<void> initializeInBackground() async {
     tz.initializeTimeZones();
-    try {
-      final deviceTimezone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(deviceTimezone.identifier));
-    } catch (error) {
-      tz.setLocalLocation(tz.UTC);
-    }
+    await refreshLocalTimeZone();
 
     await _notifications.initialize(
       InitializationSettings(
@@ -639,9 +659,13 @@ class NotificationService {
   /// [withDoneAction] adds the Done button ("+1" when [countsSteps],
   /// for habits with a daily target). The button completes the habit
   /// without opening the app and dismisses the notification.
+  ///
+  /// [silent]: no sound, vibration or pop-up (an update the user just
+  /// caused, such as the count after a +1).
   NotificationDetails _habitNotificationDetails({
     bool withDoneAction = false,
     bool countsSteps = false,
+    bool silent = false,
   }) {
     final label =
         countsSteps ? ReminderActions.stepLabel : ReminderActions.doneLabel;
@@ -653,8 +677,9 @@ class NotificationService {
         channelDescription: _channelDescription,
         importance: Importance.high,
         priority: Priority.high,
-        playSound: true,
-        enableVibration: true,
+        playSound: !silent,
+        enableVibration: !silent,
+        silent: silent,
         actions: withDoneAction
             ? [
                 AndroidNotificationAction(
@@ -666,10 +691,10 @@ class NotificationService {
             : null,
       ),
       iOS: DarwinNotificationDetails(
-        presentAlert: true,
-        presentBanner: true,
+        presentAlert: !silent,
+        presentBanner: !silent,
         presentList: true,
-        presentSound: true,
+        presentSound: !silent,
         categoryIdentifier: !withDoneAction
             ? null
             : countsSteps

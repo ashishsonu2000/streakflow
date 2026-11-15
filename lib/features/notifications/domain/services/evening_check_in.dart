@@ -21,6 +21,12 @@ import 'reminder_schedule.dart';
 /// Covers habits that have a reminder (the user asked to be reminded
 /// about them) whose reminder time is before the check-in time.
 abstract final class EveningCheckIn {
+  /// Body for one habit with a daily target, also used to update a
+  /// reminder after its +1 button: "Still pending today (3/8). Tap +1
+  /// to log one."
+  static String stepBody(int count, int target) =>
+      'Still pending today ($count/$target). Tap +1 to log one.';
+
   /// Settings → Notifications → Evening check-in. Missing means on.
   static const String enabledKey = 'evening_check_in_enabled';
 
@@ -142,9 +148,10 @@ class EveningCheckInEntry {
     final habit = single;
     if (habit != null) {
       if (habit.targetPerDay > 1) {
-        final count = todayCounts[habit.id] ?? 0;
-        return 'Still pending today ($count/${habit.targetPerDay}). '
-            'Tap +1 to log one.';
+        return EveningCheckIn.stepBody(
+          todayCounts[habit.id] ?? 0,
+          habit.targetPerDay,
+        );
       }
       return 'Still pending today. Tap Done to tick it off.';
     }

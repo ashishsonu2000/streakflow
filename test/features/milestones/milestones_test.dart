@@ -203,7 +203,14 @@ void main() {
       expect(moment.headline, '7-day streak');
       expect(moment.subtitle, '7 days in a row');
       expect(moment.shareText, contains('"Read"'));
-      expect(moment.shareText, contains(AppLinks.playStore));
+      expect(
+        moment.shareText,
+        endsWith(
+          'https://play.google.com/store/apps/details?id=com.codesapience.streakflow'
+          '&referrer=utm_source%3Dstreakflow%26utm_medium%3Dshare'
+          '%26utm_campaign%3Dstreak',
+        ),
+      );
       expect(moment.shareSubject, 'My 7-day streak on StreakFlow');
     });
 
@@ -215,7 +222,8 @@ void main() {
       expect(moment.days, isNull);
       expect(moment.shareText, contains('"streak7"'));
       expect(moment.shareText, contains('desc streak7'));
-      expect(moment.shareText, contains(AppLinks.playStore));
+      expect(moment.shareText, endsWith(AppLinks.shared('achievement')));
+      expect(moment.shareText, contains('utm_campaign%3Dachievement'));
     });
   });
   group('clearing milestone notifications', () {
