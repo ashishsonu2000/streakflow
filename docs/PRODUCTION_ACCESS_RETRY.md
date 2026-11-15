@@ -648,3 +648,14 @@ Archived as `../releases/streakflow-1.0.1+29.aab`.
 
 **Release notes (en-US, ≤500 chars, 247):**
 Reminders now follow you when you travel: change time zone and they move to the right local time. Tap +1 on a reminder as many times as you need: it stays with the new count (3/8) until today's target is reached. Plus small fixes and improvements.
+
+**Play Console (15 Nov 2026):** build 28 was never uploaded (the library
+stopped at 26), so build 29 is the first production release instead.
+- Production: 29 (1.0.1), launch release notes (§12), all 177 countries /
+  regions + rest of world. Full rollout: Play offers no staged rollout for
+  an app's first production release.
+- Closed testing - Alpha: 29 (1.0.1), build 29 notes, sent with it.
+- Internal testing: 29 (1.0.1), published (no review).
+- Sent for review 15 Nov 2026. Managed publishing is on: once approved,
+  press **Publish** in Publishing overview to go live.
+- Tagged `v1.0.1+29` on `main`.
