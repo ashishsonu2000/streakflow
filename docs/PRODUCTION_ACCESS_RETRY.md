@@ -814,3 +814,23 @@ for the users it reaches.
   Not a blocker: 31 was tested on emulators (Android 34 and 37) before
   release. Re-check at the 17 Nov rollout review; if still empty, treat it
   as skipped for this upload (the next upload triggers a new one).
+
+**Post-launch check (16 Nov 2026, evening):**
+- Android vitals: crash/ANR/LMK rates "Data unavailable" (too few users);
+  Crashes and ANRs: no issues in 28 days, user-perceived or all. Only
+  "actions recommended" are the edge-to-edge ones (29 x1, 30 x2).
+- Ratings and reviews: no public ratings or reviews yet. New review
+  notifications are off (Reviews → Manage preferences).
+- Reach: 2 device acquisitions, 11 monthly active devices (last 28 days),
+  so 30 at 20% reaches ~2 devices. For 17 Nov: if Crashes and ANRs is still
+  empty, raise 30 to 100% rather than holding; real stability signal comes
+  once 31 is in Production.
+- Testing feedback: two 5★ items from build 14 (1.0.0), both feature
+  requests already shipped: daily target with +1 steps (Shivansh, 16 Oct)
+  and a Done/+1 reminder button plus evening check-in for pending habits
+  (Pravas, 24 Oct; builds 26 and 27). Both replies updated 16 Nov 21:08 to
+  say the features are live in 1.0.1.
+- Trader status (EU Digital Services Act) still to declare by 1 Feb 2027,
+  or the developer profile and apps are removed from Play globally.
+  StreakFlow earns money (ads, premium), so declare as a trader; the
+  name, address, phone and email are shown to EU users. User's task.
