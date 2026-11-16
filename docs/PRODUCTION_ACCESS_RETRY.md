@@ -789,3 +789,18 @@ StreakFlow now lets you know when a new version is out and updates right inside 
 lists the two edge-to-edge recommendations. Promote to Production after
 the build 30 rollout check (17 Nov), as a staged rollout; 31 replaces 30
 for the users it reaches.
+
+**Play Console (16 Nov 2026):**
+- Internal testing: 31 (1.0.3), available to internal testers since 16 Nov
+  10:15 AM.
+- Internal testing shows no "actions recommended" (only the Production
+  release dashboard did), the bundle explorer has none, and the pre-launch
+  report was empty (Play generates it for closed testing uploads). So
+  whether the two edge-to-edge recommendations cleared is only known once
+  31 reaches Production.
+- Closed testing - Alpha: 31 promoted from Internal testing (same notes,
+  full rollout), review page "Ready to release", sent for review 16 Nov.
+  Managed publishing is on: press Publish when approved, then check Test
+  and release → Pre-launch report.
+- Production unchanged: 30 (1.0.2) at 20%, 29 (1.0.1) for the rest. Check
+  on 17 Nov (scheduled routine opens a GitLab issue with the checklist).
