@@ -804,3 +804,13 @@ for the users it reaches.
   and release → Pre-launch report.
 - Production unchanged: 30 (1.0.2) at 20%, 29 (1.0.1) for the rest. Check
   on 17 Nov (scheduled routine opens a GitLab issue with the checklist).
+- Closed testing - Alpha: approved and published 16 Nov 10:44 AM, 31 (1.0.3)
+  "Available to selected testers".
+- Pre-launch report (checked 16 Nov 3:06 PM, ~4h20m after the Alpha
+  publish): still the empty "Upload artifacts to generate pre-launch
+  reports" page; no report, not even in progress, for any build so far.
+  Pre-launch settings have no on/off switch (only test credentials,
+  starting deep link, languages, Robo script), so reports aren't disabled.
+  Not a blocker: 31 was tested on emulators (Android 34 and 37) before
+  release. Re-check at the 17 Nov rollout review; if still empty, treat it
+  as skipped for this upload (the next upload triggers a new one).
