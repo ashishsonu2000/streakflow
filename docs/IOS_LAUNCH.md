@@ -394,8 +394,14 @@ judged it too similar to existing apps (habit tracking is a saturated
 category, and template or reskinned apps trigger it). It is not a
 code or metadata bug.
 
-The team replied in the Resolution Center explaining what makes StreakFlow
-distinct. On **17 Nov 2026** App Review answered: "Thank you for providing
+The team replied in the Resolution Center asking for clarification: built
+from scratch in Flutter, no other habit apps on the account, and eight
+points (offline-first local storage, export/import between devices,
+custom daily/weekly schedules with targets, current/best streaks and
+history, calendar view, statistics, achievements and XP, reminders). It
+asked whether the concern was binary/code, metadata/screenshots, concept,
+or third-party libraries, and offered more documentation. Apple did not
+answer those questions. On **17 Nov 2026** App Review answered: "Thank you for providing
 this additional information... Please resubmit your app", i.e. the
 explanation was accepted and no changes were requested. Next step:
 resubmit the same version and build (App Store Connect → StreakFlow → the
