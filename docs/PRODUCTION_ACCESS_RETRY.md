@@ -852,3 +852,30 @@ for the users it reaches.
 - iOS 1.0.0 (21) resubmitted after the 4.3(a) discussion, with notes from
   `APP_REVIEW_NOTES_IOS.md`; AIGC (China) question answered No (no AI
   features). See `IOS_LAUNCH.md` §7.
+
+**Edge-to-edge check on 31 (17 Nov 2026):** both recommendations still
+listed on the Production release dashboard for 31 (1.0.3); the keep rule
+didn't help.
+
+| Recommendation | 29 | 30 | 31 |
+|---|---|---|---|
+| "Edge-to-edge may not display for all users" | yes | yes | yes |
+| "Your app uses deprecated APIs or parameters for edge-to-edge" | no | yes | yes |
+
+- The deprecated-API one names `Window.setStatusBarColor` and
+  `Window.setNavigationBarColor`, starting in `e.q.a`, `e.r.a`, `e.t.a`.
+  In the R8 mapping these are `androidx.activity.EdgeToEdgeApi23`,
+  `EdgeToEdgeApi26` and `EdgeToEdgeApi29`: the library's own per-version
+  helpers behind `enableEdgeToEdge()`, which only call the old colour
+  methods on Android 6-14, where they still work. Not StreakFlow code. The
+  keep rule only kept `androidx.activity.EdgeToEdge`, not these helpers.
+  (Local `mapping.txt` was dated 15 Nov, but its names match Play's report.)
+- So adding `enableEdgeToEdge()` in 30 caused the second warning and didn't
+  clear the first, which may not be satisfiable for a Flutter app.
+- Both are recommendations only: no policy issue, no release block. The app
+  displays edge-to-edge correctly (checked on Android 34 and 37).
+- Decision for now: leave it. If revisited in build 32, replace
+  `enableEdgeToEdge()` with `WindowCompat.setDecorFitsSystemWindows(window,
+  false)` plus the existing Dart transparent bar styles (back to 29's single
+  warning), and re-check the Android 34 emulator for the black strip under
+  the gesture bar. Don't spend builds chasing the first warning.
