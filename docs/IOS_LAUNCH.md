@@ -384,6 +384,34 @@ Certificates expire after 1 year; profiles must be regenerated with them.
 - Broken privacy-policy link or policy that doesn't cover the app (5.1.1)
 - Crashes on launch in the release build — always smoke-test the TestFlight
   build on a real device first
+- Design - Spam (4.3(a)): looks like a clone of the many habit trackers
+  already on the store; see below
+
+### First review: Guideline 4.3(a) - Design - Spam (Nov 2026)
+
+The first submission was rejected under **4.3(a) Design - Spam**: Apple
+judged it too similar to existing apps (habit tracking is a saturated
+category, and template or reskinned apps trigger it). It is not a
+code or metadata bug.
+
+The team replied in the Resolution Center explaining what makes StreakFlow
+distinct. On **17 Nov 2026** App Review answered: "Thank you for providing
+this additional information... Please resubmit your app", i.e. the
+explanation was accepted and no changes were requested. Next step:
+resubmit the same version and build (App Store Connect → StreakFlow → the
+rejected iOS version → Add for Review / Resubmit to App Review).
+
+If 4.3 comes up again (new version, new reviewer):
+- Put the same differentiation in **App Review Information → Notes** so
+  every reviewer sees it without the Resolution Center thread.
+- Lead with what generic trackers lack: schedule-aware streaks (custom
+  weekdays don't break a streak), daily targets with +1 steps, Done/+1
+  from the reminder, evening check-in only for pending habits, milestones
+  and achievements, local-first Isar storage with backup.
+- Keep screenshots and the description about those features, not generic
+  "build better habits" copy.
+- Never ship a second app from the same codebase under another name
+  (that is the core 4.3 case).
 
 ---
 
