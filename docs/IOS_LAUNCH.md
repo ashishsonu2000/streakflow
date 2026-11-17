@@ -419,6 +419,13 @@ If 4.3 comes up again (new version, new reviewer):
 - Never ship a second app from the same codebase under another name
   (that is the core 4.3 case).
 
+**Resubmitted 17 Nov 2026:** same version and build, 1.0.0 (21), with the
+App Review Notes from `APP_REVIEW_NOTES_IOS.md` (4.3 context, features in
+build 21, subscription and Restore location, no ads/no tracking). No new
+Resolution Center message (not needed after "please resubmit"). The App
+Store Connect question about AIGC services in China mainland was answered
+**No**: the app has no AI features. Release option: manual.
+
 ---
 
 ## 8. Suggested timeline
