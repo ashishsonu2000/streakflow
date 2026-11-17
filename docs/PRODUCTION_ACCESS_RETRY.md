@@ -879,3 +879,12 @@ didn't help.
   false)` plus the existing Dart transparent bar styles (back to 29's single
   warning), and re-check the Android 34 emulator for the black strip under
   the gesture bar. Don't spend builds chasing the first warning.
+
+**Build 31 vitals (17 Nov 2026, data as of 1:30 PM, ~1 h after release):**
+- Crashes and ANRs, last 28 days: no issues, user-perceived or all.
+- Overview: crash/ANR/LMK rates, memory and start-up "Data unavailable"
+  (31 at 20% of ~11 active devices reaches 1-2 devices).
+- 4 actions recommended, all edge-to-edge: the same two on 30 (1.0.2) and
+  31 (1.0.3), nothing new.
+- Next: re-check 18-19 Nov; if Crashes and ANRs is still empty, raise 31
+  to 100% (same reasoning as 30).
