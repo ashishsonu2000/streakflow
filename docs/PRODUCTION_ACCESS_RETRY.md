@@ -820,7 +820,7 @@ for the users it reaches.
   Crashes and ANRs: no issues in 28 days, user-perceived or all. Only
   "actions recommended" are the edge-to-edge ones (29 x1, 30 x2).
 - Ratings and reviews: no public ratings or reviews yet. New review
-  notifications are off (Reviews → Manage preferences).
+  notifications were off; turned on 16 Nov (see 17 Nov entry).
 - Reach: 2 device acquisitions, 11 monthly active devices (last 28 days),
   so 30 at 20% reaches ~2 devices. For 17 Nov: if Crashes and ANRs is still
   empty, raise 30 to 100% rather than holding; real stability signal comes
@@ -834,3 +834,21 @@ for the users it reaches.
   or the developer profile and apps are removed from Play globally.
   StreakFlow earns money (ads, premium), so declare as a trader; the
   name, address, phone and email are shown to EU users. User's task.
+
+**17 Nov 2026:**
+- Email notifications (Account → Email notifications): App reviews 1-5★
+  and updated reviews, plus Testing feedback, all set to Emails on (16 Nov
+  evening). "Emails on for all apps" not used.
+- Build 30 raised from 20% to **100%** (no crashes, ~10 installs; holding
+  gave no signal). 29 left the active releases.
+- Build 31 (1.0.3) added to Production from the library, same release
+  notes, staged rollout **20%**, sent for review, approved the same day and
+  published 17 Nov 12:16 PM. 30 stays for the other 80%.
+- Next: check the Production release dashboard for 31 to see whether the
+  two edge-to-edge recommendations are gone (if not, rethink in build 32);
+  watch Crashes and ANRs; raise 31 to 100% after 1-2 quiet days. Devices on
+  30 that get 31 see the flexible in-app update prompt from day 2
+  (priority 0, staleness rule).
+- iOS 1.0.0 (21) resubmitted after the 4.3(a) discussion, with notes from
+  `APP_REVIEW_NOTES_IOS.md`; AIGC (China) question answered No (no AI
+  features). See `IOS_LAUNCH.md` §7.
