@@ -903,3 +903,11 @@ countries/regions, 10 installs. Crashes and ANRs still empty (data as of
 17 Nov 1:30 PM); no ratings, reviews or new testing feedback (still the two
 build-14 items, both replied). Plan: raise 31 to 100% on 19 Nov if Crashes
 and ANRs is still empty.
+
+**31 raised to 100% (18 Nov 2026):** Manage rollout → Update rollout, 20% →
+**100%** (dialog: 8 installs on active devices, all 8 targeted); "Staged
+rollout updated". 31 (1.0.3) now "Available on Google Play"; 30 left the
+active releases. Raised a day early: no crashes, ANRs, reviews or new
+feedback, and with ~8 active installs holding gave no signal. Devices on 30
+see the flexible in-app update prompt from day 2. Next: watch Crashes and
+ANRs over the coming days.
