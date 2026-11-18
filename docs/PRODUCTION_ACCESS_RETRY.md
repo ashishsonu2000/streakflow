@@ -911,3 +911,11 @@ active releases. Raised a day early: no crashes, ANRs, reviews or new
 feedback, and with ~8 active installs holding gave no signal. Devices on 30
 see the flexible in-app update prompt from day 2. Next: watch Crashes and
 ANRs over the coming days.
+
+**Build 31 vitals after 100% (18 Nov 2026, data as of 1:30 PM):** Crashes
+and ANRs (28 days): no issues, user-perceived or all. Overview: crash/ANR/LMK
+rates, memory and start-up times "Data unavailable" (~8 active installs).
+Actions recommended down from 4 to 2: only the known edge-to-edge pair on
+31 (1.0.3); 30's copies went with it leaving the active releases, nothing
+fixed. Next: glance at Crashes and ANRs every few days; review and testing
+feedback emails cover user reports.
