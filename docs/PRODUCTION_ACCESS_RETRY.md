@@ -888,3 +888,11 @@ didn't help.
   31 (1.0.3), nothing new.
 - Next: re-check 18-19 Nov; if Crashes and ANRs is still empty, raise 31
   to 100% (same reasoning as 30).
+
+**Ratings and reviews (18 Nov 2026):** still none. Reviews page (all time to
+18 Nov): rating none, 0 users, 0 ratings with reviews, "Your app doesn't
+have any reviews"; review notifications on. Monitor and improve: average
+rating (28 days) none. Expected with ~11 active devices; the only feedback
+so far is the two 5★ Testing feedback items (already replied). Ideas: ask
+existing users directly for a rating; later, Play's in-app review prompt
+after a milestone (e.g. a 7-day streak; Play throttles how often it shows).
