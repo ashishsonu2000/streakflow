@@ -896,3 +896,10 @@ rating (28 days) none. Expected with ~11 active devices; the only feedback
 so far is the two 5★ Testing feedback items (already replied). Ideas: ask
 existing users directly for a rating; later, Play's in-app review prompt
 after a milestone (e.g. a 7-day streak; Play throttles how often it shows).
+
+**Rollout status (18 Nov 2026):** 31 (1.0.3) available to 20% (released
+17 Nov 12:16 PM); 30 (1.0.2) serves the rest. Track: active, 178
+countries/regions, 10 installs. Crashes and ANRs still empty (data as of
+17 Nov 1:30 PM); no ratings, reviews or new testing feedback (still the two
+build-14 items, both replied). Plan: raise 31 to 100% on 19 Nov if Crashes
+and ANRs is still empty.
