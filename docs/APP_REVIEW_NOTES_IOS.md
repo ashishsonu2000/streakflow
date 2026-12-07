@@ -1,7 +1,7 @@
-# App Review Notes: iOS 1.0.0 (32), Guideline 5.6 resubmission
+# App Review Notes: iOS 1.0.0 (33), Guideline 5.6 resubmission
 
 For App Store Connect → StreakFlow → iOS 1.0.0 → **App Review Information → Notes**.
-Build 32 comes from the branch `ios/1.0.0-resubmit` (tag `ios-v1.0.0-32`) and
+Build 33 comes from the branch `ios/1.0.0-resubmit` (tag `ios-v1.0.0-33`) and
 replaces build 21. It is build 21's code minus every piece of ad code and every
 developer-only screen. The Android-only features from Android builds 26–31 are
 **not** in it.
@@ -29,7 +29,7 @@ developer-only screen. The Android-only features from Android builds 26–31 are
   `/ads-test` were registered in release builds, even though nothing linked
   to them.
 
-### Changed in build 32
+### Changed in build 33
 
 - `google_mobile_ads` removed (pubspec, lockfile, `lib/core/ads`, banners on
   Home/Calendar/Statistics, Ad Privacy Choices tile, Ads Test page and tests).
@@ -38,15 +38,19 @@ developer-only screen. The Android-only features from Android builds 26–31 are
 - "Ad-free experience" / "no ads" removed from the Premium feature list, the
   paywall and the Settings tile.
 - Test routes are registered only in debug/profile builds (`!kReleaseMode`).
+- Minimum iOS raised from 14.0 to 15.0, with a committed `ios/Podfile` that
+  forces every pod to 15.0: Codemagic's Xcode 27 rejects lower targets.
+  The first try, tag `ios-v1.0.0-32`, failed to archive for this reason and
+  uploaded nothing.
 - The in-app and website privacy policies say that the iPhone app has no ads,
   no advertising SDK and no tracking.
 
 ## Notes text (paste as is)
 
 ```
-Build 32 replaces build 21 following the Guideline 5.6 rejection.
+Build 33 replaces build 21 following the Guideline 5.6 rejection.
 
-Build 21 contained the Google Mobile Ads SDK even though ads were switched off for this release, plus unused ad-scheduling code. Nothing was ever enabled remotely, but we understand it looked like hidden functionality. Build 32 removes the advertising SDK and all related code completely. The app has:
+Build 21 contained the Google Mobile Ads SDK even though ads were switched off for this release, plus unused ad-scheduling code. Nothing was ever enabled remotely, but we understand it looked like hidden functionality. Build 33 removes the advertising SDK and all related code completely. The app has:
 • no ads and no advertising or analytics SDK;
 • no remote configuration, feature flags or server: the app makes no network calls of its own, and everything works offline;
 • no features that depend on date, location, region or account;
@@ -84,7 +88,7 @@ Thank you for the review and the explanation.
 
 StreakFlow has no hidden or remotely enabled features. Build 21 included the Google Mobile Ads SDK, which we had switched off for this release, plus unused ad-scheduling code (for example a rule that delayed ads at the start of a session). Ads were never turned on remotely, and the app has no remote configuration or server. We understand, though, that this looked like functionality hidden from review, and that the App Privacy label, which declared advertising data, made it worse.
 
-For build 32 we have:
+For build 33 we have:
 • removed the advertising SDK and all ad-related code completely;
 • removed developer-only test screens from the release build;
 • removed "ad-free" from the Premium feature list, since the app shows no ads;
@@ -100,7 +104,7 @@ Ashish (CodeSapience)
 
 1. **App Privacy** → set it to *Data Not Collected* and publish the change
    (see `APP_PRIVACY.md`).
-2. **Build:** on the 1.0.0 version page, remove build 21 and select build 32
+2. **Build:** on the 1.0.0 version page, remove build 21 and select build 33
    once it has finished processing in TestFlight.
 3. **Subscriptions:** both `streakflow_premium_monthly` and
    `streakflow_premium_yearly` are still listed under In-App Purchases and
@@ -116,4 +120,4 @@ Ashish (CodeSapience)
 - Don't create a new app record or a second account.
 - Don't attach the TestFlight builds 22–24 (Digital Detox) to this version.
 - Don't claim the Android 26–31 features (reminder Done/+1 buttons, evening
-  check-in, milestone celebrations, rate tile): they aren't in build 32.
+  check-in, milestone celebrations, rate tile): they aren't in build 33.

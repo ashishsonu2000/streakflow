@@ -3,13 +3,13 @@
 Answers for App Store Connect → the app → **App Privacy** ("nutrition
 labels").
 
-## Current answer (from iOS 1.0.0 build 32, 7 Dec 2026)
+## Current answer (from iOS 1.0.0 build 33, 7 Dec 2026)
 
 **Do you or your third-party partners collect data from this app?** →
 **No, we do not collect data from this app** → the label shows
 **Data Not Collected**.
 
-Why this is correct for build 32:
+Why this is correct for build 33:
 
 - Habits, check-ins, streaks and settings stay on the device (Isar +
   shared_preferences). No account, server, analytics or crash-reporting SDK.
