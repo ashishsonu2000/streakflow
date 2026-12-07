@@ -14,10 +14,6 @@ enum PremiumFeature {
     title: 'Unlimited habits',
     description: 'Track as many active habits as you like.',
   ),
-  adFree(
-    title: 'Ad-free experience',
-    description: 'No advertisements anywhere in StreakFlow.',
-  ),
   productivityScore(
     title: 'Productivity score',
     description: 'One weekly score from your completion, consistency '

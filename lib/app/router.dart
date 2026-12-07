@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/achievements/presentation/pages/achievement_tester_page.dart';
@@ -27,7 +28,6 @@ import '../features/profile/presentation/pages/profile_page.dart';
 
 import '../features/premium/presentation/pages/premium_page.dart';
 import '../features/settings/presentation/pages/about_page.dart';
-import '../features/settings/presentation/pages/ads_test_page.dart';
 import '../features/settings/presentation/pages/privacy_policy_page.dart';
 import '../features/settings/presentation/pages/terms_page.dart';
 
@@ -227,9 +227,10 @@ final router = GoRouter(
     ),
 
     // =========================================================
-    // ACHIEVEMENT TESTER
+    // ACHIEVEMENT TESTER (debug/profile builds only)
     // =========================================================
 
+    if (!kReleaseMode)
     GoRoute(
       path: AppRoutes.achievementTester,
       name: 'achievement-tester',
@@ -336,9 +337,10 @@ final router = GoRouter(
     ),
 
     // ---------------------------------------------------------
-    // NOTIFICATION TEST
+    // NOTIFICATION TEST (debug/profile builds only)
     // ---------------------------------------------------------
 
+    if (!kReleaseMode)
     GoRoute(
       path: '/notification-test',
       name: 'notification-test',
@@ -362,21 +364,6 @@ final router = GoRouter(
           __,
           ) {
         return const PremiumPage();
-      },
-    ),
-
-    // ---------------------------------------------------------
-    // ADS TEST (linked only from non-release builds)
-    // ---------------------------------------------------------
-
-    GoRoute(
-      path: AppRoutes.adsTest,
-      name: 'ads-test',
-      builder: (
-          _,
-          __,
-          ) {
-        return const AdsTestPage();
       },
     ),
 

@@ -12,9 +12,7 @@ import '../../../core/ui/layouts/responsive_dashboard.dart';
 
 import '../../../core/ui/analytics/analytics_grid.dart';
 
-import '../../../shell/domain/enums/shell_tab.dart';
 import '../../../shell/presentation/provider/navigation_provider.dart';
-import '../../../shell/presentation/widgets/shell_tab_banner_ad.dart';
 
 import '../../calendar/presentation/providers/calendar_provider.dart';
 import '../../habits/presentation/providers/habit_command_provider.dart';
@@ -415,20 +413,6 @@ class _DashboardBodyState
                     insights: dashboard
                         .sections
                         .insights,
-                  ),
-                ),
-
-                // ===================================================
-                // AD (free users only; after all content)
-                // ===================================================
-
-                // Dashboard content ends only 32px above the
-                // navigation bar, so keep clear space below the ad.
-                const ShellTabBannerAd(
-                  tab: ShellTab.home,
-                  padding: EdgeInsets.only(
-                    top: 16,
-                    bottom: 80,
                   ),
                 ),
               ],

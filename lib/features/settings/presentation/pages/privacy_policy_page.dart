@@ -53,7 +53,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             text:
             'Streak Flow does not require you to create an account and does not ask for your email address or other contact details. During setup you can enter a name (optional) and choose your goals; they are used only to personalize the app, for example the greeting on the home screen. Your name, goals, habits, streaks, statistics, and other profile information are stored only on your device (and in backup files you choose to export), and are never sent to us or shared with advertisers.'
             '\n\n'
-            'The free version of Streak Flow may show ads. When ads are shown, the advertising service we use may collect certain device and usage information, as described in Section 6. StreakFlow Premium does not show ads.',
+            'The iPhone version of Streak Flow does not show ads and does not contain any advertising or tracking software. On Android, the free version may show ads; when it does, the advertising service may collect certain device and usage information, as described in Section 6.',
           ),
 
           _PolicySection(
@@ -71,9 +71,11 @@ class PrivacyPolicyPage extends StatelessWidget {
           _PolicySection(
             title: '6. Advertising and Third-Party Services',
             text:
-            'When ads are shown in the free version, Streak Flow uses Google AdMob, a service provided by Google. To show ads, measure their performance, and prevent fraud, Google may collect and process information such as:'
+            'iPhone: Streak Flow for iOS does not show ads, does not include an advertising SDK, and does not track you.'
             '\n\n'
-            "• your device's advertising identifier: the Android Advertising ID on Android, or, on iOS, Apple's Identifier for Advertisers (IDFA) only if you allow tracking (see Section 7);\n"
+            'Android: when ads are shown in the free version, Streak Flow uses Google AdMob, a service provided by Google. To show ads, measure their performance, and prevent fraud, Google may collect and process information such as:'
+            '\n\n'
+            "• your device's Android Advertising ID;\n"
             '• your IP address and approximate location derived from it;\n'
             '• device and app information, such as device model, operating system, app version, and language;\n'
             '• ad interaction data, such as which ads were shown or tapped;\n'
@@ -87,12 +89,11 @@ class PrivacyPolicyPage extends StatelessWidget {
           ),
 
           _PolicySection(
-            title: '7. Your Advertising Choices',
+            title: '7. Your Advertising Choices (Android)',
             text:
             "• Consent: Where required by law (for example, in the European Economic Area, the United Kingdom, Switzerland, and certain US states), Streak Flow shows Google's consent message before personalized ads are served. You can accept, reject, or manage your choices.\n"
             '• Changing your choices: Where applicable, you can review or change your choices at any time in Settings → Legal & Privacy → Ad Privacy Choices.\n'
             '• Advertising ID: On Android, you can reset or delete your advertising ID in your device settings (usually Settings → Google → Ads, or Settings → Privacy → Ads).\n'
-            "• Tracking on iPhone: On iOS, Streak Flow does not access your device's advertising identifier (IDFA) unless you give permission through Apple's App Tracking Transparency prompt. You can change this at any time in Settings → Privacy & Security → Tracking.\n"
             '• Offline use: Streak Flow works fully without an internet connection. No ads are requested while your device is offline.',
           ),
 

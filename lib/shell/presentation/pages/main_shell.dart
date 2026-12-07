@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/ads/ad_providers.dart';
 import '../../../core/billing/premium_store.dart';
 import '../../../features/notifications/presentation/providers/reminder_entitlement_sync.dart';
 import '../../../features/calendar/presentation/pages/calendar_page.dart';
@@ -41,10 +40,6 @@ class _MainShellState extends ConsumerState<MainShell> {
       },
     );
 
-    // Ads start only once the user reaches the main app (never during
-    // splash or onboarding). Fire-and-forget: consent + SDK startup
-    // run in the background and never block the UI; failures simply
-    // leave ads unavailable.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         // Re-verify Premium with Google Play (restore on reinstall,
@@ -59,8 +54,6 @@ class _MainShellState extends ConsumerState<MainShell> {
         // are scheduled, and keep extra (Premium) reminder times in line
         // with the plan.
         ref.read(reminderEntitlementSyncProvider);
-
-        ref.read(adsControllerProvider.notifier).initialize();
       }
     });
   }

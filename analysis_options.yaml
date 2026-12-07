@@ -5,6 +5,11 @@ analyzer:
     # Generated code (Isar codegen, etc.) - not ours to fix, and its
     # experimental_member_use warnings would otherwise fail CI.
     - "**/*.g.dart"
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
 
 linter:
   rules:

@@ -169,7 +169,7 @@ class _Header extends StatelessWidget {
             isPremium
                 ? 'Thank you for supporting StreakFlow.'
                 : 'Everything in Free, plus deeper insights, unlimited '
-                    'habits and no ads.',
+                    'habits and more.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onPrimary.withValues(alpha: 0.9),
@@ -186,7 +186,6 @@ class _FeatureList extends StatelessWidget {
 
   static IconData _icon(PremiumFeature feature) => switch (feature) {
         PremiumFeature.unlimitedHabits => Icons.all_inclusive_rounded,
-        PremiumFeature.adFree => Icons.block_rounded,
         PremiumFeature.productivityScore => Icons.speed_rounded,
         PremiumFeature.advancedInsights => Icons.insights_rounded,
         PremiumFeature.premiumReports => Icons.summarize_outlined,

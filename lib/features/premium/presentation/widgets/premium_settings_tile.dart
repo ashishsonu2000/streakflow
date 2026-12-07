@@ -19,7 +19,7 @@ class PremiumSettingsTile extends ConsumerWidget {
       title: 'StreakFlow Premium',
       subtitle: isPremium
           ? 'Active · Manage your subscription'
-          : 'Free plan · Unlimited habits, insights and no ads',
+          : 'Free plan · Unlimited habits, insights and more',
       onTap: () => context.push(AppRoutes.premium),
     );
   }

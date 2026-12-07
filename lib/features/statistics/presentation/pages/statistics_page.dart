@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/entitlements/entitlement_provider.dart';
 import '../../../../core/entitlements/premium_feature.dart';
 import '../../../../core/widgets/app_scaffold.dart';
-import '../../../../shell/domain/enums/shell_tab.dart';
-import '../../../../shell/presentation/widgets/shell_tab_banner_ad.dart';
 
 import '../provider/statistics_provider.dart';
 import '../widgets/common/statistics_body.dart';
@@ -370,14 +368,6 @@ class _StatisticsPageState
                       if (!showPremiumAnalytics)
                         const PremiumStatisticsTeaser(),
                     ],
-
-                    // =============================================
-                    // AD (free users only; after all content)
-                    // =============================================
-
-                    const ShellTabBannerAd(
-                      tab: ShellTab.statistics,
-                    ),
                   ],
                 );
               },

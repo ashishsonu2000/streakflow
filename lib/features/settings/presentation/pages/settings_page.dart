@@ -7,7 +7,6 @@ import '../../../../app/routes.dart';
 import '../../../statistics/presentation/widgets/clear_data_tile.dart';
 import '../../../statistics/presentation/widgets/generate_test_data_tile.dart';
 import '../../../premium/presentation/widgets/premium_settings_tile.dart';
-import '../widgets/ad_privacy_options_tile.dart';
 import '../widgets/appearance_bottom_sheet.dart';
 import '../widgets/feedback_prompt_card.dart';
 import '../widgets/rebuild_statistics_tile.dart';
@@ -206,12 +205,6 @@ class SettingsPage extends StatelessWidget {
                     );
                   },
                 ),
-
-                // Only shown when Google's consent platform requires
-                // it for this user (e.g. EEA/UK).
-                AdPrivacyOptionsTile(
-                  leading: _SettingsDivider(),
-                ),
               ],
             ),
 
@@ -334,19 +327,6 @@ class SettingsPage extends StatelessWidget {
                     onTap: () {
                       context.push(
                         '/notification-test',
-                      );
-                    },
-                  ),
-
-                  _SettingsDivider(),
-
-                  SettingsNavigationTile(
-                    icon: Icons.ads_click_outlined,
-                    title: 'Ads Test',
-                    subtitle: 'Google test ads, consent, premium bypass',
-                    onTap: () {
-                      context.push(
-                        AppRoutes.adsTest,
                       );
                     },
                   ),
