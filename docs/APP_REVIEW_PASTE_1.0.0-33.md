@@ -70,7 +70,7 @@ Ashish (CodeSapience)
 ## Order
 
 1. App Privacy → **Data Not Collected** → Publish
-2. Check the store listing and subscription text for "ads" / "ad-free"
+2. Paste the corrected Description (in APP_REVIEW_NOTES_IOS.md → "App Store description") and check the subscription text for "ads" / "ad-free"
 3. Version 1.0.0 → Build: remove 21, add **33** → Save
 4. Paste the Notes (section 1) → Save
 5. Send the Resolution Center reply (section 2)

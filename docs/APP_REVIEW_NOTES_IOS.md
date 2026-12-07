@@ -100,6 +100,59 @@ Thank you,
 Ashish (CodeSapience)
 ```
 
+## App Store description (version 1.0.0 → Description)
+
+Reviewed on 7 Dec 2026 against build 33. Every feature listed is in build 33,
+and there's no ads or "ad-free" wording. Fixed from the previous text:
+"StreakFlows" → "StreakFlow", "Backup and restore" → "Back up and restore".
+Changing it needs no new build: paste and **Save**.
+
+```
+StreakFlow helps you build better habits, one day at a time.
+
+Track daily or weekly habits with streaks that follow each habit's real schedule. A Mon/Wed/Fri workout is never "broken" on a Tuesday, so your streak shows your true consistency.
+
+WHY STREAKFLOW
+• Smart streaks: daily habits or chosen weekdays, and days off never count as missed
+• Reminders: a gentle nudge at the time you choose
+• Calendar history: see every completed day at a glance
+• Statistics: completion rates, current and best streaks, progress over time
+• Achievements, XP and levels to keep you motivated
+• Quick start: pick your goals (health, fitness, productivity, learning, finance, mindfulness) and get starter habits in seconds
+• Archive habits you've paused without losing their history
+• Back up and restore your data to a file
+
+PRIVATE BY DESIGN
+• No account, no sign-up
+• Your habits stay on your device
+• Works fully offline
+
+FREE
+Everything above, with up to 20 active habits.
+
+STREAKFLOW PREMIUM (optional)
+• Unlimited habits
+• Productivity score: one weekly score from your completion, consistency and streaks
+• Advanced insights: best days, strongest and weakest habits, week-over-week trends
+• Weekly and monthly reports you can share
+• Premium color themes for light and dark mode
+• Advanced achievements for long-term milestones
+• CSV export for spreadsheets
+• Up to 5 reminder times per habit
+
+SUBSCRIPTION DETAILS
+StreakFlow Premium is available as a monthly or yearly auto-renewable subscription. Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period, and your account is charged for renewal within 24 hours before the end of the current period. You can manage or cancel your subscription anytime in Settings → your name → Subscriptions.
+
+Privacy policy: https://streakflow.codesapience.com/privacy-policy.html
+Terms of Use: https://streakflow.codesapience.com/terms.html
+
+Small steps. Big change. Start your streak today.
+```
+
+Don't add features that build 33 lacks (reminder Done/+1 buttons, evening
+check-in, milestone celebrations, Rate tile, Digital Detox) until an iOS build
+that contains them is submitted.
+
 ## Before you click Add for Review
 
 1. **App Privacy** → set it to *Data Not Collected* and publish the change
