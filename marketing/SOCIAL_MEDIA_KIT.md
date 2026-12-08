@@ -3,10 +3,11 @@
 All launch copy in one place. Keep this file updated when copy, features or links change.
 
 - **Play link:** https://play.google.com/store/apps/details?id=com.codesapience.streakflow
+- **App Store link:** *not yet: iOS 1.0.0 is in App Review (submitted 8 Dec 2026). Add the link here on approval.*
 - **Website:** https://streakflow.codesapience.com
 - **Creatives:** [meta-ads/](meta-ads/) (images, videos, generator script). Paid-ad copy: [meta-ads/AD_COPY.md](meta-ads/AD_COPY.md)
 
-Last updated: 17 Oct 2026 (build 17)
+Last updated: 8 Dec 2026 (Android build 31 live; iOS 1.0.0 (33) in App Review)
 
 ---
 
@@ -18,16 +19,142 @@ Until Google approves production, the Play link shows "not found" to the public.
 - Use the **website** link instead of the Play link
 - Don't run app-install ads
 
-**Status (13 Oct 2026):** Google refused production access on 12 Oct ("more testing required"). Build 13 is live in closed testing; build 17 (which includes 14–16) is the next upload. Re-application on or after 26 Oct. Until approval, use the launch-state wording above and the build 14 and build 17 posts below. Plan: [docs/PRODUCTION_ACCESS_RETRY.md](../docs/PRODUCTION_ACCESS_RETRY.md).
+**Status (8 Dec 2026):** Android is **live on Google Play**: production approved 14 Nov, launched 15 Nov with build 29, and build 31 is now at 100%, so the Play link works and the Android rule above no longer applies. The **iPhone** app is not live yet: see the iOS rule in the next section.
+
+**Old status (13 Oct 2026):** Google refused production access on 12 Oct ("more testing required"). Build 13 is live in closed testing; build 17 (which includes 14–16) is the next upload. Re-application on or after 26 Oct. Until approval, use the launch-state wording above and the build 14 and build 17 posts below. Plan: [docs/PRODUCTION_ACCESS_RETRY.md](../docs/PRODUCTION_ACCESS_RETRY.md).
+
+## iPhone (iOS): launch-state rule
+
+**Status (8 Dec 2026):** iOS 1.0.0 (build 33) is **in App Review**. Apple sent
+build 21 back twice: first under 4.3(a), then under 5.6, because the ad
+library was in the app while ads were off. Build 33 has no ads and no ad
+library at all. Until Apple approves and you release it:
+
+- Say **"coming soon to iPhone"**, never "on the App Store" or "download now".
+- No App Store link or badge; use the website link.
+- Don't post a TestFlight link publicly: TestFlight is for invited testers.
+- Post the "Now on iPhone" copy below only after the app is **Ready for
+  Distribution** and the App Store link opens for everyone.
 
 ## Claims to keep accurate
 
 - **"Off days don't break your streak"** = days a habit isn't scheduled. A missed *scheduled* day still resets it. Never say "never lose your streak."
 - **Free plan = 20 habits.** Update every post and creative if this changes.
-- **Public numbers** (from the project docs): 12 closed testers, 12 updates during testing, 589 automated tests. Update or remove if they change.
+- **Public numbers** (from the project docs): 12 closed testers, 12 updates during testing, 689 automated tests (8 Dec 2026). Update or remove if they change.
+- **iPhone vs Android:** the iPhone app has **no ads**; Android's free plan can show ads, and Premium removes them there. Never say "StreakFlow has no ads" in a post for both platforms, and never call Premium "ad-free" in an iPhone post.
+- **iPhone 1.0 features = Android build 21's.** It does **not** have the reminder Done/+1 buttons, the evening check-in, milestone celebrations or the Rate tile (Android builds 25–31). Don't show or claim them in iPhone posts until an iOS update ships them.
+- **iPhone requirement:** iOS 15 or later.
+- Use Apple's "Download on the App Store" badge only as Apple's marketing guidelines allow (official artwork, unmodified), and only after approval.
 - Don't use the official Google Play badge unless you follow Google's badge guidelines.
 - Ask for **honest** reviews only. Never ask for 5 stars or offer anything in return (Play policy).
 - **Feedback in the app:** Settings → **Send feedback** opens an email with a short template. A dashboard card also asks for feedback after 2 days of use. Don't promise a reply time.
+
+---
+
+## iPhone version: coming soon (8 Dec 2026)
+
+Post now; it's a teaser, so no App Store link. Pair it with an iPhone
+screenshot of the dashboard or calendar (from the TestFlight build, without
+any reminder-button or celebration screens).
+
+### X / Twitter: build-in-public
+```
+StreakFlow is coming to iPhone 🍏
+
+The iOS build is with Apple's App Review right now.
+
+Same idea as on Android: habits on your own schedule, streaks that don't break on off days, everything stays on your phone. No account. No ads on iPhone.
+
+Fingers crossed 🤞
+#buildinpublic #indiedev #iosdev
+```
+
+### LinkedIn: personal update
+```
+StreakFlow, my habit tracker, is on its way to iPhone.
+
+The Android version has been live on Google Play since mid-November. The iOS build is now waiting for Apple's App Review.
+
+Getting here took two rounds with App Review. The second taught me a lesson I'll keep: don't ship code your users can't see. The first iOS build still contained an ad library even though ads were turned off, and to a reviewer that looks like something hidden. The iPhone build now has no ad library at all. It's a smaller app, it's honest, and it's easier to review.
+
+Same app underneath: schedule-aware streaks, reminders, statistics and achievements, with all data on your device and no account.
+
+I'll share the App Store link as soon as it's approved.
+
+#IndieDev #Flutter #iOSDev #BuildInPublic #Productivity
+```
+
+### Instagram / Facebook Story
+```
+Coming soon to iPhone 🍏
+StreakFlow is in Apple's review right now.
+Android? It's already on Google Play 👉 link in bio
+```
+
+### WhatsApp Status
+```
+StreakFlow is coming to iPhone soon 🍏 (in Apple's review now). Android users can get it today: https://play.google.com/store/apps/details?id=com.codesapience.streakflow
+```
+
+---
+
+## iPhone version: now on the App Store (HOLD until approved)
+
+Replace `[APP STORE LINK]` with the real link, and update the header and the
+iOS rule above on the same day.
+
+### X / Twitter: launch post (pin it)
+```
+StreakFlow is now on iPhone 🍏🔥
+
+Habits on your own schedule. Off days don't break your streak. No account, no ads on iPhone, and your data stays on your phone.
+
+Free to download, with optional Premium.
+[APP STORE LINK]
+
+#habittracker #iphone #indiedev
+```
+
+### LinkedIn: personal
+```
+StreakFlow is now on the App Store. 🎉
+
+In October it was an Android app in closed testing. Today it's on both stores, built from one Flutter codebase.
+
+On iPhone it's free, with no ads and no account, and your habits stay on your device. Premium adds unlimited habits, advanced insights, reports, themes and CSV export.
+
+If you're on iPhone, I'd love your honest feedback: [APP STORE LINK]
+
+#IndieDev #Flutter #iOSDev #Productivity #BuildInPublic
+```
+
+### Instagram / Facebook post caption
+```
+Now on iPhone 🍏
+
+StreakFlow tracks habits on your own schedule. A Mon/Wed/Fri workout never "breaks" on a Tuesday.
+• Streaks, reminders, calendar and statistics
+• XP, levels and achievements
+• No account, no ads on iPhone, and your data stays on your phone
+
+Free on the App Store, link in bio.
+
+#habittracker #iphone #habits #streak #productivity #selfimprovement #consistency #iosapp
+```
+
+### WhatsApp Broadcast
+```
+StreakFlow is now on iPhone too! 🍏
+
+If you've been waiting for the iOS version, here it is: [APP STORE LINK]
+
+Free, with no ads and no account on iPhone. If you try it, an honest review on the App Store helps a lot. Thank you! 🙏
+```
+
+### Bios (after approval)
+Replace "on Google Play" with **"on Google Play & the App Store"**, and add
+the App Store link wherever the bio allows two links (Linktree, the website,
+the Facebook Page button).
 
 ---
 
