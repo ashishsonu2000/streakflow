@@ -426,6 +426,58 @@ Resolution Center message (not needed after "please resubmit"). The App
 Store Connect question about AIGC services in China mainland was answered
 **No**: the app has no AI features. Release option: manual.
 
+### Second review: Guideline 5.6 - Developer Code of Conduct (Dec 2026)
+
+On **7 Dec 2026** build 21 was rejected under **5.6**: "a pattern of unusual
+behavior … features that appear to have been intentionally hidden during the
+review process". Build 21 shipped the Google Mobile Ads SDK with ads switched
+off, a 3-minute interstitial grace period, unused rewarded-ad code,
+release-registered test routes, an App Privacy label declaring ad data, and
+an "Ad-free" Premium perk, all while showing no ads. Full analysis, notes and
+reply: `APP_REVIEW_NOTES_IOS.md`.
+
+Fix: build **1.0.0 (33)** from `ios/1.0.0-resubmit` (= tag
+`ios-v1.0.0-21` minus the ad SDK and test screens, iOS 15 minimum).
+App Privacy changed to **Data Not Collected**, and the website privacy
+policy now says the iPhone app has no ads. Submitted **8 Dec 2026**. (Tag
+`ios-v1.0.0-32` failed to archive: Xcode 27 needs iOS 15+.)
+
+### iOS releases (from Dec 2026)
+
+`main` keeps AdMob for **Android** (production has shown ads since build 28).
+A Flutter plugin can't be left out of only one platform, so **iOS is built
+from an `ios/*` release branch with the ad SDK stripped**, never from `main`.
+The Codemagic step "Refuse to build iOS with the ad SDK" fails any iOS build
+whose `pubspec.yaml` still lists `google_mobile_ads`.
+
+Shared on `main` (so the branch stays a small diff):
+
+- iOS 15.0 minimum + committed `ios/Podfile` (Xcode 27).
+- Developer routes registered only outside release builds.
+- `PremiumFeature.offered` and `appShowsAdsOnThisPlatform`: the "Ad-free"
+  perk and "no ads" copy appear only on Android.
+- Privacy policy: the iPhone app has no ads, SDK or tracking; AdMob sections
+  are Android-only.
+
+For the next iOS release (build >= 34):
+
+1. `git switch -c ios/<version> main`
+2. Strip ads (the `ios/1.0.0-resubmit` commit 62be5a2 is the template):
+   remove `google_mobile_ads` from `pubspec.yaml` and `pubspec.lock`, delete
+   `lib/core/ads/`, `ads_test_page.dart`, `ad_privacy_options_tile.dart`,
+   `shell_tab_banner_ad.dart` and `test/core/ads/`, and remove their uses
+   (the `/ads-test` route, the banners on Home/Calendar/Statistics, the
+   Settings tile, `adsControllerProvider` in MainShell). Remove
+   `GADApplicationIdentifier` and `SKAdNetworkItems` from Info.plist, plus
+   `AdMob.xcconfig` and its includes.
+3. Bump `version:`, run `flutter analyze` and `flutter test`, tag
+   `ios-v<version>-<build>` on that branch, and push to both remotes.
+4. Keep App Privacy as Data Not Collected, and never claim features that the
+   build lacks.
+5. Ads on iOS later: only in a version where they show from the first
+   launch with no grace period. The SDK, ATT, App Privacy, privacy policy
+   and review notes all change in the same submission.
+
 ---
 
 ## 8. Suggested timeline

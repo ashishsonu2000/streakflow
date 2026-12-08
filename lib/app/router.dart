@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/achievements/presentation/pages/achievement_tester_page.dart';
@@ -227,9 +228,10 @@ final router = GoRouter(
     ),
 
     // =========================================================
-    // ACHIEVEMENT TESTER
+    // ACHIEVEMENT TESTER (debug/profile builds only)
     // =========================================================
 
+    if (!kReleaseMode)
     GoRoute(
       path: AppRoutes.achievementTester,
       name: 'achievement-tester',
@@ -336,9 +338,10 @@ final router = GoRouter(
     ),
 
     // ---------------------------------------------------------
-    // NOTIFICATION TEST
+    // NOTIFICATION TEST (debug/profile builds only)
     // ---------------------------------------------------------
 
+    if (!kReleaseMode)
     GoRoute(
       path: '/notification-test',
       name: 'notification-test',
@@ -366,9 +369,10 @@ final router = GoRouter(
     ),
 
     // ---------------------------------------------------------
-    // ADS TEST (linked only from non-release builds)
+    // ADS TEST (debug/profile builds only)
     // ---------------------------------------------------------
 
+    if (!kReleaseMode)
     GoRoute(
       path: AppRoutes.adsTest,
       name: 'ads-test',

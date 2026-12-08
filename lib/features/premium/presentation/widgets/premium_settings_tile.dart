@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/entitlements/entitlement_provider.dart';
+import '../../../../core/entitlements/premium_feature.dart';
 import '../../../settings/presentation/widgets/settings_navigation_tile.dart';
 
 /// Settings entry for StreakFlow Premium (upgrade or manage).
@@ -19,7 +20,9 @@ class PremiumSettingsTile extends ConsumerWidget {
       title: 'StreakFlow Premium',
       subtitle: isPremium
           ? 'Active · Manage your subscription'
-          : 'Free plan · Unlimited habits, insights and no ads',
+          : appShowsAdsOnThisPlatform
+              ? 'Free plan · Unlimited habits, insights and no ads'
+              : 'Free plan · Unlimited habits, insights and more',
       onTap: () => context.push(AppRoutes.premium),
     );
   }

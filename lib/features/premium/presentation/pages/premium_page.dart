@@ -168,8 +168,11 @@ class _Header extends StatelessWidget {
           Text(
             isPremium
                 ? 'Thank you for supporting StreakFlow.'
-                : 'Everything in Free, plus deeper insights, unlimited '
-                    'habits and no ads.',
+                : appShowsAdsOnThisPlatform
+                    ? 'Everything in Free, plus deeper insights, unlimited '
+                        'habits and no ads.'
+                    : 'Everything in Free, plus deeper insights, unlimited '
+                        'habits and more.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onPrimary.withValues(alpha: 0.9),
@@ -209,7 +212,7 @@ class _FeatureList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            for (final feature in PremiumFeature.values)
+            for (final feature in PremiumFeature.offered)
               ListTile(
                 leading: Icon(_icon(feature), color: colors.primary),
                 title: Text(

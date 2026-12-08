@@ -1,69 +1,50 @@
 # App Privacy — StreakFlow (iOS)
 
 Answers for App Store Connect → the app → **App Privacy** ("nutrition
-labels"). Background: [IOS_LAUNCH.md](IOS_LAUNCH.md) sections 3.3 (ATT) and
-3.5 (privacy manifest).
+labels").
 
-What the app does with data today:
-
-- Habits, check-ins, streaks and settings stay on the device (Isar +
-  shared_preferences). No account, no analytics SDK, no server.
-- Premium is an Apple subscription (StoreKit), verified on the device.
-- Feedback is sent through the user's own Mail app.
-- The only data collection is the **Google Mobile Ads SDK (AdMob)**.
-
-AdMob is declared even while release builds have ads off: the SDK is in the
-binary, ads are turned on before launch, and the label covers the app, not one
-build. Declaring a little early is safe; under-declaring risks rejection.
-
-## Data collection
+## Current answer (from iOS 1.0.0 build 33, 7 Dec 2026)
 
 **Do you or your third-party partners collect data from this app?** →
-**Yes, we collect data from this app**
+**No, we do not collect data from this app** → the label shows
+**Data Not Collected**.
 
-Tick only these data types:
+Why this is correct for build 33:
 
-| Category | Data type |
-|---|---|
-| Location | **Coarse Location** (AdMob infers it from the IP address) |
-| Identifiers | **Device ID** |
-| Usage Data | **Product Interaction**, **Advertising Data** |
-| Diagnostics | **Crash Data**, **Performance Data**, **Other Diagnostic Data** |
+- Habits, check-ins, streaks and settings stay on the device (Isar +
+  shared_preferences). No account, server, analytics or crash-reporting SDK.
+- **No ads:** the Google Mobile Ads SDK was removed from the iOS app after the
+  Guideline 5.6 rejection of build 21 (see `APP_REVIEW_NOTES_IOS.md`).
+- Premium is an Apple subscription (StoreKit), verified on the device. Apple
+  handles the purchase data, and it doesn't count as the app collecting it.
+- Feedback is sent through the user's own Mail app.
+- Fonts are bundled (`GoogleFonts.config.allowRuntimeFetching = false`), so
+  the app doesn't download them.
+- No `NSUserTrackingUsageDescription`, so the app never shows the App Tracking
+  Transparency prompt.
 
-For each ticked data type:
+## Why the old answer caused trouble
 
-| Question | Answer |
-|---|---|
-| Purposes | **Third-Party Advertising**, **Analytics** (Diagnostics: **Analytics** only) |
-| Linked to the user's identity? | **No** (no account, nothing ties the data to a person) |
-| Used for tracking? | **No** (see below) |
+Until 7 Dec 2026 the label declared AdMob data (Coarse Location, Device ID,
+Product Interaction, Advertising Data, Diagnostics) "because ads would be
+turned on before launch". The app showed no ads, so Apple saw an app that
+declared advertising data with no visible advertising. That was part of the
+5.6 "features hidden during review" rejection. **Declare only what the
+submitted build actually does.**
 
-## Leave unticked
+## If ads or another data-collecting SDK come back
 
-- **Contact Info, User Content, Health & Fitness** — habits and check-ins
-  never leave the device; feedback goes through the user's Mail app, not the
-  app.
-- **Purchases** — Apple handles the subscription; StreakFlow only checks it on
-  the device.
-- **Financial Info, Contacts, Browsing/Search History, Sensitive Info, Precise
-  Location, User ID, Photos, Audio, Body** — not used.
+Ship it in a normal update in which the feature is active and visible from the
+first launch, no grace period. Update this label, `PrivacyInfo.xcprivacy`, the
+privacy policy (app and website) and the App Review notes **in the same
+submission**. For AdMob the data types were: Coarse Location, Device ID,
+Product Interaction, Advertising Data, Crash/Performance/Other Diagnostic Data.
+Purposes: Third-Party Advertising and Analytics. Linked to identity: No.
+Used for tracking: No without ATT, Yes for Device ID, Advertising Data and
+Product Interaction once ATT is added.
 
 ## Privacy Policy URL
 
-streakflow-site `privacy-policy.html`. Update it first so it mentions iOS,
-Apple and the App Store (IOS_LAUNCH.md section 2.5).
-
-## "Used for tracking"
-
-`ios/Runner/Info.plist` has no `NSUserTrackingUsageDescription`, so the app
-never shows Apple's tracking prompt (ATT). Without it AdMob can't read the
-advertising ID (IDFA) and serves non-personalized ads, so **No** is correct.
-
-When the ATT prompt is added for personalized ads (IOS_LAUNCH.md section 3.3):
-
-1. Change **Device ID**, **Advertising Data** and **Product Interaction** to
-   **Used for tracking: Yes**.
-2. Update `ios/Runner/PrivacyInfo.xcprivacy` to match (section 3.5).
-
-Review these answers whenever an SDK that collects data is added (analytics,
-crash reporting, sync).
+streakflow-site `privacy-policy.html`, updated 7 Dec 2026: the iPhone app has
+no ads, no advertising SDK and no tracking; the AdMob sections apply to
+Android only.
