@@ -12,12 +12,9 @@
 #   2. Teams > codemagic.yaml settings > Code signing identities:
 #      generate (or upload) an Apple Distribution certificate, then fetch
 #      the App Store profile for com.codesapience.streakflow.
-#   3. Application > Environment variables, group "ios_secrets", Secure:
-#        ADMOB_PRODUCTION_JSON_BASE64  base64 of
-#          config/ads/admob.production.json (gitignored). Optional:
-#          without it the release build has ads DISABLED (AdConfig).
-#        ADMOB_IOS_APP_ID  the iOS AdMob *app* ID (ca-app-pub-...~...).
-#          Required once the production JSON has iOS ad unit IDs.
+#   3. No AdMob secrets: the iOS app has no ads (Guideline 5.6). Tag an
+#      ios/* release branch (ads stripped), never main, which keeps
+#      AdMob for Android. A guard step fails the build otherwise.
 #
 # Each release: bump `version:` in pubspec.yaml (iOS build numbers must
 # increase on every upload), then push a tag, e.g.
@@ -53,27 +50,17 @@ workflows:
         - pattern: "ios-v*"
           include: true
     scripts:
-      - name: Restore AdMob config
+      # iOS builds must not contain the Google Mobile Ads SDK: build 21 was
+      # rejected under Guideline 5.6 for shipping it with ads switched off.
+      # main keeps AdMob for Android, so iOS builds come from an ios/* branch
+      # with ads stripped (docs/IOS_LAUNCH.md section 7, "iOS releases").
+      - name: Refuse to build iOS with the ad SDK
         script: |
-          if [ -n "$ADMOB_PRODUCTION_JSON_BASE64" ]; then
-            echo "$ADMOB_PRODUCTION_JSON_BASE64" | base64 --decode > config/ads/admob.production.json
-            echo "Using production ad config."
-          else
-            # ADS_ENV unset in a release build = ads disabled, never test ads.
-            echo '{}' > config/ads/admob.production.json
-            echo "WARNING: ADMOB_PRODUCTION_JSON_BASE64 not set - ads disabled in this build."
-          fi
-
-      - name: Set AdMob iOS app ID
-        script: |
-          if [ -n "$ADMOB_IOS_APP_ID" ]; then
-            sed -i '' "s|^ADMOB_IOS_APP_ID = .*|ADMOB_IOS_APP_ID = $ADMOB_IOS_APP_ID|" ios/Flutter/AdMob.xcconfig
-          elif grep -q '"ADMOB_IOS_BANNER_ID": *"ca-app-pub' config/ads/admob.production.json; then
-            # Real iOS ad units with Google's sample app ID would serve nothing.
-            echo "ERROR: production iOS ad units are set but ADMOB_IOS_APP_ID is not."
+          if grep -q 'google_mobile_ads' pubspec.yaml; then
+            echo "ERROR: pubspec.yaml still depends on google_mobile_ads."
+            echo "Build iOS from the ios/* release branch (ads stripped), not main."
             exit 1
           fi
-          grep '^ADMOB_IOS_APP_ID' ios/Flutter/AdMob.xcconfig
 
       # On a fresh checkout, `flutter pub get` copies google_mobile_ads
       # into build/ios/SourcePackages/ for Swift Package Manager, and the
@@ -95,7 +82,6 @@ workflows:
       - name: Build IPA
         script: |
           flutter build ipa --release \
-            --dart-define-from-file=config/ads/admob.production.json \
             --export-options-plist=/Users/builder/export_options.plist
 
     artifacts:

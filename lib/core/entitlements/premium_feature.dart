@@ -9,6 +9,14 @@
 // new capabilities on top.
 // =====================================================================
 
+import 'package:flutter/foundation.dart';
+
+/// Ads exist only in the Android app. iOS releases are built without the
+/// Google Mobile Ads SDK (App Review Guideline 5.6, Dec 2026), so the
+/// iPhone app must never advertise "ad-free" as a Premium perk.
+bool get appShowsAdsOnThisPlatform =>
+    defaultTargetPlatform == TargetPlatform.android;
+
 enum PremiumFeature {
   unlimitedHabits(
     title: 'Unlimited habits',
@@ -56,4 +64,10 @@ enum PremiumFeature {
 
   final String title;
   final String description;
+
+  /// Features to list on the paywall for the running platform.
+  static List<PremiumFeature> get offered => [
+        for (final feature in values)
+          if (feature != adFree || appShowsAdsOnThisPlatform) feature,
+      ];
 }
